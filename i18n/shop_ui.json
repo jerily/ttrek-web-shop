@@ -305,6 +305,18 @@
       "translations": {
         "en": "View all shipments"
       }
+    },
+    {
+      "key": "tracking",
+      "translations": {
+        "en": "Tracking reference"
+      }
+    },
+    {
+      "key": "origin",
+      "translations": {
+        "en": "Ships from"
+      }
     }
   ]
 }

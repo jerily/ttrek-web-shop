@@ -8,18 +8,24 @@ Set an explicit mount ID when configuring settings. Choose `single_seller` to bu
 {"package":"ttrek-web-shop","id":"shop","prefix":"/shop","settings":{"checkout_mode":"single_seller","merchant_id":"studio"}}
 ```
 
-For a storefront like `example-shop`, publish one variant for each simple product. For a marketplace, use one product with a variant for each separately stocked option. Keep the example’s categories, media and seller policies in the app. Link app-owned details to the public product or variant ID. Existing installations have their own carts, reservations and payment records. A cutover needs to reconcile pending reservations and preserve receipt URLs and checkout ownership.
+The two example apps use this package with combined checkout. Example Shop publishes one variant per product and keeps category and file attachments in its app schema. Marketlane publishes each priced option as a variant and keeps search, photos and its seller directory in the app. Both store the public product and variant IDs on their app-owned records.
+
+Use `free_delivery_countries` to explicitly offer free standard delivery for a space-separated list of two-letter country codes. A stored seller rate or shop-wide rate takes precedence. Other destinations need a matching stored rate. Enable `encrypt_delivery` to protect order address snapshots with the account store key. On the standalone host, enable `expire_reservations` to reconcile unpaid orders after 30 minutes. Processing payments keep their stock hold until billing returns a final result.
+
+For open seller enrollment, set `seller_directory` to the app table that holds member policy. It needs a unique `member_id`, a `member_name`, a `shop_name` (empty until enrolled), and integer `buying_paused` and `selling_paused` flags defaulting to zero. The shop records a first-time buyer there and uses the seller’s shop name on purchases. The app manages enrollment and grants staff access to change the flags. Paused sellers can still dispatch paid orders.
 
 ## Shop operations
 
-Call `shop` in the current request. Prices, fees and thresholds are integer USD cents. Private reads use the signed-in actor. Use the public operations for package-owned records. Each form write verifies its CSRF token and runs in the request transaction. Seller operations require `shop.sell`. Delivery configuration requires `shop.delivery`. A stale revision or price review returns 409. Invalid arguments return 422 and another buyer’s order returns 404.
+Call `shop` in the current request. Prices, fees and thresholds are integer USD cents. Private reads use the signed-in actor. Use the public operations for package-owned records. Each form write verifies its CSRF token and runs in the request transaction. Seller operations require `shop.sell` or enrollment in the configured seller directory. Delivery configuration requires `shop.delivery`. A stale revision or price review returns 409. Invalid arguments return 422 and another buyer’s order returns 404.
 
 | Operation | Result |
 | --- | --- |
 | `shop cart-summary` | Dictionary with `unit_count` and `cart_url`. Guests get a sign-in URL with a return destination. |
-| `shop save-product $product $revision $title $csrf` | Public product ID. Supply an empty ID and revision 0 to create. |
+| `shop save-product $product $revision $title ?ship_from? $csrf` | Public product ID. Supply an empty ID and revision 0 to create. |
 | `shop save-variant $product $variant $revision $label $unit_amount $stock $active $csrf` | Public variant ID. A plain product has one variant with an empty label. Set active to 0 to retire a variant. |
 | `shop list-products ?page? ?limit?`, `shop get-product $product` | Browse products with active variants, or get all published options for one product. |
+| `shop product-summaries $product_ids` | Minimum price, combined stock and number of active variants keyed by public product ID. Supply up to 100 IDs for your catalog page. |
+| `shop order-counts` | Counts grouped by order state for staff with `shop.manage`. |
 | `shop get-delivery-rate $seller $country` | Delivery administrators can read the current revision and terms before editing. |
 | `shop get-variant $variant` | Published title, label, unit amount, currency, stock, owner, product ID and revision. |
 | `shop add-item $variant $quantity $csrf`, `shop set-quantity $line $quantity $csrf` | Public cart line ID. A quantity of zero removes a line. |
@@ -30,7 +36,7 @@ Call `shop` in the current request. Prices, fees and thresholds are integer USD 
 | `shop list-orders ?page? ?limit?`, `shop get-order $id` | Paginated buyer history or an order with purchased lines, delivery groups and shipments. |
 | `shop cancel-order $id $csrf` | Current order. Stock is released when the payments command confirms cancellation. |
 | `shop list-shipments ?page? ?limit?`, `shop get-shipment $id` | Seller queue or that seller’s packing record and delivery details. |
-| `shop dispatch-shipment $id $revision $csrf` | New revision after dispatch. |
+| `shop dispatch-shipment $id $revision ?tracking? $csrf` | New revision after dispatch. |
 
 ### Header and checkout
 

@@ -35,6 +35,6 @@ proc ::app::shop_shipments {request params user} {shop_page shipments [dict crea
 proc ::app::shop_shipment {request params user} {shop_page shipment [dict create id [dict get $params id]]}
 proc ::app::shop_dispatch {request params user} {
     set form [dict get $request input body]
-    shop dispatch-shipment [dict get $params id] [dict get $form revision] [dict get $form csrf]
+    shop dispatch-shipment [dict get $params id] [dict get $form revision] [dict getdef $form tracking {}] [dict get $form csrf]
     redirect "[string trimright [dict get $::app::mount_paths ttrek-web-shop] /]/shipments/[urlencode [dict get $params id]]"
 }

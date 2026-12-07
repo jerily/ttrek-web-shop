@@ -25,6 +25,26 @@
       "type": "string",
       "default": "",
       "summary": "One fulfillment identity shared by staff, or empty for independent sellers."
+    },
+    "settings.free_delivery_countries": {
+      "type": "string",
+      "default": "",
+      "summary": "Space-separated destination country codes for free standard delivery when no stored rate matches."
+    },
+    "settings.seller_directory": {
+      "type": "string",
+      "default": "",
+      "summary": "Optional app table with member_id, shop_name, buying_paused and selling_paused. Membership controls independent seller access."
+    },
+    "settings.encrypt_delivery": {
+      "type": "string",
+      "default": "false",
+      "summary": "Encrypt order delivery snapshots with the account store key."
+    },
+    "settings.expire_reservations": {
+      "type": "string",
+      "default": "false",
+      "summary": "Have the standalone host reconcile unpaid reservations after 30 minutes."
     }
   },
   "router": {
@@ -194,7 +214,7 @@
         "::app::shop_shipments"
       ],
       "access": {
-        "permission": "shop.sell"
+        "signedIn": true
       },
       "operations": {
         "GET": "schemas/page.json"
@@ -211,7 +231,7 @@
         "::app::shop_shipment"
       ],
       "access": {
-        "permission": "shop.sell"
+        "signedIn": true
       },
       "operations": {
         "GET": "schemas/record.json"
@@ -228,7 +248,7 @@
         "::app::shop_dispatch"
       ],
       "access": {
-        "permission": "shop.sell"
+        "signedIn": true
       },
       "operations": {
         "POST": "schemas/dispatch.json"
@@ -353,7 +373,7 @@
           }
         },
         "access": {
-          "permission": "shop.sell"
+          "signedIn": true
         }
       },
       "shipment": {
@@ -369,7 +389,7 @@
           }
         },
         "access": {
-          "permission": "shop.sell"
+          "signedIn": true
         }
       },
       "recent_orders": {

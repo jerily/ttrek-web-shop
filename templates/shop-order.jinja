@@ -8,6 +8,7 @@
     <div class="shop-line">
       <div>
         <strong>{{ line.title }}</strong> {{ line.label }}
+        {% if line.ship_from %}<div>{{ widget("shop_ui:origin") }} {{ line.ship_from }}</div>{% endif %}
         <div>{{ line.unit_amount_label }} × {{ line.quantity }}</div>
       </div>
       <b>{{ line.amount_label }}</b>
@@ -21,6 +22,9 @@
   <div class="shop-total"><strong>{{ widget("shop_ui:total") }}</strong><strong>{{ total_label }}</strong></div>
   <h2>{{ widget("shop_ui:address") }}</h2>
   <address class="shop-address">{{ delivery }}</address>
+  {% for parcel in shipments %}
+  <p>{{ widget("shop_ui:shipment") }} · {{ widget("shop_ui:" ~ parcel.state) }}{% if parcel.tracking %} · {{ parcel.tracking }}{% endif %}</p>
+  {% endfor %}
   {% if state == "pending" %}
   <script defer data-payment-pending src="{{ updates_url }}"></script>
   <div class="shop-actions">

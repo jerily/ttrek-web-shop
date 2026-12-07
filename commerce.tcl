@@ -1,9 +1,10 @@
 # The broker executes tpersist statements in the caller's project and transaction.
 # Services are request-bound public commands supplied by the host.
 oo::class create ::ttrek::web::shop::Request {
-    variable broker services mounts settings request buyer sellerName changed failure csrfToken
-    constructor {persist bindings prefixes options input user} {
+    variable broker services mounts settings request buyer sellerName changed failure csrfToken store
+    constructor {persist bindings prefixes options input user {accountStore {}}} {
         namespace path [list ::ttrek::web::shop ::tpersist ::oo::Helpers]
+        set store $accountStore
         set broker $persist
         set services $bindings
         set mounts $prefixes
@@ -29,7 +30,23 @@ oo::class create ::ttrek::web::shop::Request {
     }
     method authenticated {} {expr {$buyer ne {}}}
     method Member {} {if {$buyer eq {}} {fail 403 "Sign in to use your shop account."}}
+    method DirectoryTable {} {
+        set table [dict getdef $settings seller_directory {}]
+        if {![regexp {^[a-z][a-z0-9_]*$} $table]} {fail 422 "Invalid seller directory."}
+        return $table
+    }
+    method Directory {member} {
+        set table [my DirectoryTable]
+        set q [db_where [db_select $table -columns {shop_name buying_paused selling_paused}] -expr {member_id=:member}]
+        lindex [dict get [my Run [db_limit $q 1] [dict create member $member]] rows] 0
+    }
     method Seller {} {
+        if {[dict getdef $settings seller_directory {}] ne {}} {
+            set profile [my Directory $buyer]
+            if {[dict getdef $profile shop_name {}] eq {}} {fail 403 "Open a shop to sell."}
+            set sellerName [dict get $profile shop_name]
+            return $buyer
+        }
         if {![my service accounts has_permission shop.sell]} {fail 403 "Seller access required."}
         return [expr {[dict getdef $settings merchant_id {}] ne {} ? [dict get $settings merchant_id] : $buyer}]
     }
@@ -53,12 +70,14 @@ oo::class create ::ttrek::web::shop::Request {
     method check {} {if {$failure ne {}} {lassign $failure message opts; return -options $opts $message}}
     method call {operation args} {
         my check
-        if {$operation ni {cart-summary list-products get-product get-variant}} {my Member}
+        if {$operation ni {cart-summary product-summaries list-products get-product get-variant}} {my Member}
         if {$operation in $::ttrek::web::shop::writes} {
             if {[dict getdef $request method {}] ne "POST" || ![my service csrf verify [lindex $args end]]} {fail 403 "Submit the form again."}
             set csrfToken [lindex $args end]
             set args [lrange $args 0 end-1]
         }
+        if {$operation in {add-item reserve-checkout} && [dict getdef $settings seller_directory {}] ne {} &&
+            [dict getdef [my Directory $buyer] buying_paused 0]} {fail 403 "Buying is paused for this account."}
         set before $changed
         try {my $operation {*}$args} on error {message opts} {
             if {[dict get $opts -errorcode] eq {TCL WRONGARGS}} {dict set opts -errorcode {TTREK DATA 422}; set message "Check the arguments to shop $operation."}
@@ -66,20 +85,21 @@ oo::class create ::ttrek::web::shop::Request {
             return -options $opts $message
         }
     }
-    method save-product {product revision title} {
+    method save-product {product revision title {origin {}}} {
         set seller [my Seller]
         set title [short_text $title 180]
+        set origin [short_text $origin 160 true]
         if {$product eq {}} {
             if {[integer $revision 0 2147483646] != 0} {fail 409 "Use revision zero to create a product."}
             set product [id product]
-            my Insert shop_listings [dict create public_id $product seller_id $seller seller_name [expr {$seller eq $buyer ? $sellerName : $seller}] title $title revision 1]
-        } elseif {![my Update shop_listings [dict create title $title revision [expr {[integer $revision 1 2147483646]+1}]] {public_id=:p AND seller_id=:s AND revision=:rev} [dict create p $product s $seller rev $revision]]} {fail 409 "Reload the product before saving."}
+            my Insert shop_listings [dict create public_id $product seller_id $seller seller_name [expr {$seller eq $buyer ? $sellerName : $seller}] title $title ship_from $origin revision 1]
+        } elseif {![my Update shop_listings [dict create title $title ship_from $origin revision [expr {[integer $revision 1 2147483646]+1}]] {public_id=:p AND seller_id=:s AND revision=:rev} [dict create p $product s $seller rev $revision]]} {fail 409 "Reload the product before saving."}
         return $product
     }
     method save-variant {product variant revision label amount stock active} {
         set seller [my Seller]
         if {[my One shop_listings {public_id=:p AND seller_id=:s} [dict create p $product s $seller]] eq {}} {fail 404 "Product not found."}
-        set values [dict create label [short_text $label 120 true] unit_amount [integer $amount 1 99999999] stock [integer $stock 0 999999] active [integer $active 0 1]]
+        set values [dict create label [short_text $label 120 true] unit_amount [integer $amount 1 99999999] stock [integer $stock 0 999999999] active [integer $active 0 1]]
         if {$variant eq {}} {
             if {[integer $revision 0 2147483646] != 0} {fail 409 "Use revision zero to create a variant."}
             set count [db_where [db_select shop_variants -expr {COUNT(*) AS n}] -expr {product_id=:p}]
@@ -105,10 +125,29 @@ oo::class create ::ttrek::web::shop::Request {
         if {!$n} {fail 409 "Delivery terms changed. Reload the rate."}
         return [dict get $values revision]
     }
+    method Visible {q sellerColumn} {
+        if {[dict getdef $settings seller_directory {}] eq {}} {return $q}
+        set q [db_join $q [db_table [my DirectoryTable] -as directory] [db_eq [db_col member_id -table directory] $sellerColumn]]
+        db_where $q [db_or [db_eq [db_col selling_paused -table directory] [db_value 0]] [db_eq $sellerColumn [db_value $buyer]]]
+    }
+    method product-summaries {products} {
+        if {[llength $products]>100} {fail 422 "Request at most 100 product summaries."}
+        if {![llength $products]} {return {}}
+        set q [db_select [db_table shop_variants -as v] -expr {product_id,MIN(unit_amount) AS price,SUM(stock) AS stock,COUNT(*) AS options}]
+        set q [my Visible $q [db_col seller_id -table v]]
+        set keys [lmap product $products {db_value $product}]
+        set q [db_where [db_where $q -expr {active=1}] [db_in [db_col product_id] $keys]]
+        set result {}
+        foreach row [dict get [my Run [db_limit [db_group_by $q -expr product_id] 100]] rows] {
+            dict set result [dict get $row product_id] $row
+        }
+        return $result
+    }
     method list-products {{page 1} {limit 20}} {
         set page [integer $page 1 10000]; set limit [integer $limit 1 40]
         set q [db_select [db_table shop_listings -as p] -expr {p.public_id,p.title,p.seller_id,p.seller_name,MIN(v.unit_amount) AS minimum_amount,MAX(v.unit_amount) AS maximum_amount,SUM(v.stock) AS stock}]
         set q [db_join $q [db_table shop_variants -as v] -expr {p.public_id=v.product_id}]
+        set q [my Visible $q [db_col seller_id -table p]]
         set q [db_group_by [db_where $q -expr {v.active=1}] -expr {p.id,p.public_id,p.title,p.seller_id,p.seller_name}]
         set q [db_offset [db_limit [db_order_by $q -expr {p.id DESC}] [expr {$limit+1}]] [expr {($page-1)*$limit}]]
         set rows [dict get [my Run $q] rows]
@@ -116,6 +155,8 @@ oo::class create ::ttrek::web::shop::Request {
     }
     method get-product {product} {
         set item [my One shop_listings {public_id=:p} [dict create p $product]]
+        if {$item ne {} && [dict getdef $settings seller_directory {}] ne {} && [dict get $item seller_id] ne $buyer &&
+            [dict getdef [my Directory [dict get $item seller_id]] selling_paused 1]} {fail 404 "Product not found."}
         set q [db_where [db_select shop_variants] -expr {product_id=:p AND active=1}]
         set variants [dict get [my Run [db_limit [db_order_by $q -expr {id ASC}] 100] [dict create p $product]] rows]
         if {$item eq {} || ![llength $variants]} {fail 404 "Product not found."}
@@ -128,6 +169,7 @@ oo::class create ::ttrek::web::shop::Request {
     method get-variant {variant} {
         set q [db_select [db_table shop_variants -as v] -expr {v.public_id,v.product_id,v.label,v.unit_amount,v.stock,v.revision,v.seller_id,p.seller_name,p.title}]
         set q [db_join $q [db_table shop_listings -as p] -expr {p.public_id=v.product_id}]
+        set q [my Visible $q [db_col seller_id -table v]]
         set row [lindex [dict get [my Run [db_limit [db_where $q -expr {v.public_id=:v AND v.active=1}] 1] [dict create v $variant]] rows] 0]
         if {$row eq {}} {fail 404 "Variant not found."}
         dict set row currency usd
@@ -147,6 +189,13 @@ oo::class create ::ttrek::web::shop::Request {
         set qty [integer $qty 1 9999]
         my LockBasket
         set v [my get-variant $variant]
+        if {[dict getdef $settings seller_directory {}] ne {} && [my Directory $buyer] eq {}} {
+            set q [db_values [db_insert [my DirectoryTable]] [dict create member_id $buyer member_name $sellerName]]
+            my Run [db_on_conflict $q member_id {}]
+        }
+        if {[dict getdef $settings seller_directory {}] ne {} && [dict getdef [my Directory [dict get $v seller_id]] selling_paused 1]} {
+            fail 409 "This shop is unavailable."
+        }
         set line [my One shop_basket_lines {buyer=:b AND variant_id=:v} [dict create b $buyer v $variant]]
         set qty [expr {$qty+[dict getdef $line quantity 0]}]
         if {$qty>[dict get $v stock] || $qty>9999} {fail 409 "Review the available quantity."}
@@ -180,7 +229,7 @@ oo::class create ::ttrek::web::shop::Request {
         return $key
     }
     method cart {} {
-        set q [db_select [db_table shop_basket_lines -as c] -expr {c.public_id AS line_id,c.quantity,c.seen_amount,c.revision AS line_revision,v.public_id AS variant_id,v.seller_id,v.label,v.stock,v.unit_amount,v.active,v.revision AS variant_revision,p.seller_name,p.title,p.revision AS product_revision}]
+        set q [db_select [db_table shop_basket_lines -as c] -expr {c.public_id AS line_id,c.quantity,c.seen_amount,c.revision AS line_revision,v.public_id AS variant_id,v.seller_id,v.label,v.stock,v.unit_amount,v.active,v.revision AS variant_revision,p.seller_name,p.title,p.ship_from,p.revision AS product_revision}]
         set q [db_join $q [db_table shop_variants -as v] -expr {v.public_id=c.variant_id}]
         set q [db_join $q [db_table shop_listings -as p] -expr {p.public_id=v.product_id}]
         set q [db_order_by [db_where $q -expr {c.buyer=:b}] -expr {c.id ASC}]
@@ -224,6 +273,8 @@ oo::class create ::ttrek::web::shop::Request {
         foreach group $groups {
             set seller [dict get $group seller_id]
             if {$selection ne "*" && $selection ne $seller} continue
+            if {[dict getdef $settings seller_directory {}] ne {} &&
+                [dict getdef [my Directory $seller] selling_paused 1]} {set state stock_changed}
             set amount [dict get $group subtotal]
             incr subtotal $amount
             foreach line [dict get $group lines] {
@@ -232,6 +283,9 @@ oo::class create ::ttrek::web::shop::Request {
             }
             if {$address ne {}} {
                 set rate [dict getdef $rates $seller [dict getdef $rates * {}]]
+                if {$rate eq {} && $country in [dict getdef $settings free_delivery_countries {}]} {
+                    set rate {id default revision 0 method Standard fee 0 threshold -1}
+                }
                 if {$rate eq {}} {
                     set configured [my One shop_delivery_rates {owner=:owner OR owner=:fallback} [dict create owner $seller fallback *]]
                     set state [expr {$configured eq {} ? "delivery_unconfigured" : "delivery_unavailable"}]
@@ -274,14 +328,20 @@ oo::class create ::ttrek::web::shop::Request {
                 set q [db_values [db_update shop_variants] [dict create stock [db_expr {stock-:qty}] revision [db_expr {revision+1}]] -expressions]
                 set q [db_where $q -expr {public_id=:v AND revision=:r AND stock>=:qty AND active=1}]
                 if {![dict get [my Run $q [dict create v [dict get $line variant_id] r [dict get $line variant_revision] qty $qty]] rowcount]} {fail 409 "Availability changed. Review the cart."}
-                my Insert shop_purchase_lines [dict merge [dict filter $line key variant_id seller_id title label quantity unit_amount] [dict create order_id $order]]
+                my Insert shop_purchase_lines [dict merge [dict filter $line key variant_id seller_id title ship_from label quantity unit_amount] [dict create order_id $order]]
                 my Run [db_where [db_delete shop_basket_lines] -expr {public_id=:l AND buyer=:b}] [dict create l [dict get $line line_id] b $buyer]
             }
             my Insert shop_delivery_groups [dict merge [dict filter $group key seller_id seller_name method subtotal delivery_fee] [dict create order_id $order]]
         }
-        set checkout [my service payments order_checkout [dict get $review total] usd]
+        set hold {}
+        if {[dict getdef $settings expire_reservations false]} {lappend hold 1800}
+        set checkout [my service payments order_checkout [dict get $review total] usd {*}$hold]
         set address [dict get $review destination]
-        set row [dict merge [dict filter $review key subtotal delivery_fee total currency] [dict create public_id $order buyer $buyer review_token $token support_id [{*}$broker support_id shop_purchases -prefix ORD] state pending checkout_id [dict get $checkout id] checkout_url [dict get $checkout checkout_url] delivery [my service address_book format $address] created_at [clock seconds]]]
+        set delivery [my service address_book format $address]
+        if {[dict getdef $settings encrypt_delivery false]} {
+            set delivery [::ttrek::web::user::seal $store $delivery [list shop.delivery $buyer $order]]
+        }
+        set row [dict merge [dict filter $review key subtotal delivery_fee total currency] [dict create public_id $order buyer $buyer review_token $token support_id [{*}$broker support_id shop_purchases -prefix ORD] state pending checkout_id [dict get $checkout id] checkout_url [dict get $checkout checkout_url] delivery $delivery encrypted [expr {[dict getdef $settings encrypt_delivery false] ? 1 : 0}] created_at [clock seconds]]]
         my Insert shop_purchases $row
         if {[dict getdef $destination saved_address {}] eq {} && [dict getdef $destination save_address 0] eq "1"} {my service address_book remember $address $csrfToken}
         my Reservation $row
@@ -321,9 +381,24 @@ oo::class create ::ttrek::web::shop::Request {
         }
         return $lines
     }
+    method Delivery {row} {
+        set value [dict get $row delivery]
+        if {[dict getdef $row encrypted 0]} {
+            return [::ttrek::web::user::unseal $store $value [list shop.delivery [dict get $row buyer] [dict get $row public_id]]]
+        }
+        return $value
+    }
+    method order-counts {} {
+        if {![my service accounts has_permission shop.manage]} {fail 403 "Shop administration access required."}
+        set counts {pending 0 paid 0 canceled 0}
+        set q [db_group_by [db_select shop_purchases -expr {state, COUNT(*) AS n}] -expr state]
+        foreach row [dict get [my Run [db_limit $q 3]] rows] {dict set counts [dict get $row state] [dict get $row n]}
+        return $counts
+    }
     method get-order {order} {
         set r [my One shop_purchases {public_id=:o AND buyer=:b} [dict create o $order b $buyer]]
         if {$r eq {}} {fail 404 "Order not found."}
+        dict set r delivery [my Delivery $r]
         dict set r groups [my Rows shop_delivery_groups $order]
         dict set r lines [my Lines $order]
         dict set r shipments [my Rows shop_parcels $order]
@@ -335,21 +410,25 @@ oo::class create ::ttrek::web::shop::Request {
         if {$r eq {}} {fail 404 "Shipment not found."}
         set order [dict get $r order_id]
         set parent [my One shop_purchases {public_id=:o} [dict create o $order]]
+        dict set parent delivery [my Delivery $parent]
         dict merge $r [dict filter $parent key support_id delivery currency] [lindex [my Rows shop_delivery_groups $order $seller] 0] [dict create public_id $id lines [my Lines $order $seller]]
     }
-    method dispatch-shipment {id revision} {
+    method dispatch-shipment {id revision {tracking {}}} {
         set seller [my Seller]
         set revision [integer $revision 1 2147483646]
-        if {![my Update shop_parcels [dict create state dispatched revision [expr {$revision+1}]] {public_id=:id AND seller_id=:s AND revision=:r AND state='placed'} [dict create id $id s $seller r $revision]]} {fail 409 "Reload the shipment before dispatching."}
+        if {![my Update shop_parcels [dict create state dispatched tracking [short_text $tracking 120 true] revision [expr {$revision+1}]] {public_id=:id AND seller_id=:s AND revision=:r AND state='placed'} [dict create id $id s $seller r $revision]]} {fail 409 "Reload the shipment before dispatching."}
         return [expr {$revision+1}]
+    }
+    method close-reservation {order} {
+        if {[dict get $order state] ne "pending"} {return}
+        set checkout [dict get $order checkout_id]
+        set status [my service payments close_checkout $checkout]
+        if {$status in {canceled succeeded}} {my settle $checkout $status}
     }
     method cancel-order {id} {
         set order [my One shop_purchases {public_id=:id AND buyer=:b} [dict create id $id b $buyer]]
         if {$order eq {}} {fail 404 "Order not found."}
-        if {[dict get $order state] eq "pending"} {
-            set status [my service payments close_checkout [dict get $order checkout_id]]
-            if {$status in {canceled succeeded}} {my settle [dict get $order checkout_id] $status}
-        }
+        my close-reservation $order
         return [my get-order $id]
     }
     # Called only by trusted verified settlement or the result of payments close_checkout.

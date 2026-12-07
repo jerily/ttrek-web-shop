@@ -1,11 +1,11 @@
 package require Tcl 9.1
-package require ttrek-web-shop::manifest 0.1.0
+package require ttrek-web-shop::manifest 0.1.1
 package require tpersist
 package require thashlib
 package require ksuid
 namespace eval ::ttrek::web::shop {
     variable root [file dirname [file normalize [info script]]]
-    variable reads {cart-summary list-products get-product get-delivery-rate get-variant cart review-checkout list-orders get-order list-shipments get-shipment}
+    variable reads {order-counts cart-summary product-summaries list-products get-product get-delivery-rate get-variant cart review-checkout list-orders get-order list-shipments get-shipment}
     variable writes {add-item set-quantity reserve-checkout cancel-order dispatch-shipment save-product save-variant set-delivery-rate}
 }
 # App handlers use shop operations for these records. Only the request-bound shop
@@ -91,10 +91,18 @@ proc ::ttrek::web::shop::active {} {
 source [file join $::ttrek::web::shop::root commerce.tcl]
 source [file join $::ttrek::web::shop::root widgets.tcl]
 package provide ttrek-web-shop::handler 1.0
-package provide ttrek-web-shop 0.1.0
+package provide ttrek-web-shop 0.1.1
 
 # Entry point for the host's verified paymentSettled delivery, inside its transaction.
 proc ::ttrek::web::shop::settled {broker buyer checkout} {
     set session [Request new $broker {} {} {} {} $buyer]
     try {$session settle $checkout succeeded} finally {$session destroy}
+}
+
+# Only the trusted scheduler receives pending checkout IDs and their verified owners.
+proc ::ttrek::web::shop::expired_reservations {broker cursor} {
+    set q [::tpersist::db_select shop_purchases -columns {id public_id buyer checkout_id state}]
+    set q [::tpersist::db_where $q -expr {state='pending' AND created_at<=:cutoff AND id>:cursor}]
+    set q [::tpersist::db_limit [::tpersist::db_order_by $q -expr {id ASC}] 40]
+    dict get [{*}$broker db_execute $q -params [dict create cutoff [expr {[clock seconds]-1800}] cursor $cursor]] rows
 }

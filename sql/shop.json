@@ -34,6 +34,11 @@
           "type": "varchar",
           "length": 180,
           "not_null": true
+        },
+        "ship_from": {
+          "type": "text",
+          "not_null": true,
+          "default": ""
         }
       }
     },
@@ -282,6 +287,11 @@
         "created_at": {
           "type": "integer",
           "not_null": true
+        },
+        "encrypted": {
+          "type": "integer",
+          "not_null": true,
+          "default": 0
         }
       },
       "indexes": [
@@ -300,6 +310,13 @@
             "id"
           ],
           "unique": false
+        },
+        {
+          "name": "shop_purchases_pending",
+          "columns": [
+            "state",
+            "id"
+          ]
         }
       ]
     },
@@ -345,6 +362,11 @@
         "unit_amount": {
           "type": "integer",
           "not_null": true
+        },
+        "ship_from": {
+          "type": "text",
+          "not_null": true,
+          "default": ""
         }
       },
       "indexes": [
@@ -440,6 +462,11 @@
         "revision": {
           "type": "integer",
           "not_null": true
+        },
+        "tracking": {
+          "type": "text",
+          "not_null": true,
+          "default": ""
         }
       },
       "indexes": [
