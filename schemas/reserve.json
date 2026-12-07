@@ -1,0 +1,79 @@
+{
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/x-www-form-urlencoded": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "csrf": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "review_token": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 220
+            },
+            "save_address": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "saved_address": {
+              "type": "string",
+              "maxLength": 55
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "organization": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "line1": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "line2": {
+              "type": "string",
+              "maxLength": 480
+            },
+            "city": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "state": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "postal_code": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "country": {
+              "type": "string",
+              "maxLength": 2
+            },
+            "phone": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "csrf",
+            "review_token"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "csrf": "sample-csrf",
+          "review_token": "sample"
+        }
+      }
+    }
+  }
+}

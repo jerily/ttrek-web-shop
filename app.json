@@ -1,0 +1,411 @@
+{
+  "format": "ttrek-web-app/1",
+  "package": "ttrek-web-shop",
+  "summary": "Stocked products, shopping carts, delivery quotes, buyer orders and seller fulfillment.",
+  "safeInterp": {
+    "command": "shop",
+    "target": "::ttrek::web::shop::safe_interp_shop"
+  },
+  "mount": {
+    "command": "::ttrek::web::shop::mount",
+    "prefix": {
+      "option": "-prefix",
+      "default": "/shop",
+      "allowRoot": false
+    },
+    "docs": "README.md"
+  },
+  "inputs": {
+    "settings.checkout_mode": {
+      "type": "string",
+      "default": "single_seller",
+      "summary": "single_seller or combined"
+    },
+    "settings.merchant_id": {
+      "type": "string",
+      "default": "",
+      "summary": "One fulfillment identity shared by staff, or empty for independent sellers."
+    }
+  },
+  "router": {
+    "engine": "tpathexp",
+    "strict": true
+  },
+  "routerMiddleware": [],
+  "routes": [
+    {
+      "id": "cart",
+      "methods": [
+        "GET"
+      ],
+      "path": "/cart",
+      "summary": "Cart",
+      "handler": [
+        "::app::shop_cart"
+      ],
+      "access": {
+        "signedIn": true
+      }
+    },
+    {
+      "id": "add",
+      "methods": [
+        "POST"
+      ],
+      "path": "/cart/add",
+      "summary": "Add",
+      "handler": [
+        "::app::shop_add"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/add.json"
+      }
+    },
+    {
+      "id": "quantity",
+      "methods": [
+        "POST"
+      ],
+      "path": "/cart/:line",
+      "summary": "Quantity",
+      "handler": [
+        "::app::shop_quantity"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/quantity.json"
+      }
+    },
+    {
+      "id": "checkout",
+      "methods": [
+        "GET"
+      ],
+      "path": "/checkout",
+      "summary": "Checkout",
+      "handler": [
+        "::app::shop_checkout"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/checkout.json"
+      }
+    },
+    {
+      "id": "review",
+      "methods": [
+        "POST"
+      ],
+      "path": "/checkout/review",
+      "summary": "Review",
+      "handler": [
+        "::app::shop_review"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/review.json"
+      }
+    },
+    {
+      "id": "reserve",
+      "methods": [
+        "POST"
+      ],
+      "path": "/checkout/reserve",
+      "summary": "Reserve",
+      "handler": [
+        "::app::shop_reserve"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/reserve.json"
+      }
+    },
+    {
+      "id": "orders",
+      "methods": [
+        "GET"
+      ],
+      "path": "/orders",
+      "summary": "Orders",
+      "handler": [
+        "::app::shop_orders"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/page.json"
+      }
+    },
+    {
+      "id": "order",
+      "methods": [
+        "GET"
+      ],
+      "path": "/orders/:id",
+      "summary": "Order",
+      "handler": [
+        "::app::shop_order"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/record.json"
+      }
+    },
+    {
+      "id": "cancel",
+      "methods": [
+        "POST"
+      ],
+      "path": "/orders/:id/cancel",
+      "summary": "Cancel",
+      "handler": [
+        "::app::shop_cancel"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/cancel.json"
+      }
+    },
+    {
+      "id": "shipments",
+      "methods": [
+        "GET"
+      ],
+      "path": "/shipments",
+      "summary": "Shipments",
+      "handler": [
+        "::app::shop_shipments"
+      ],
+      "access": {
+        "permission": "shop.sell"
+      },
+      "operations": {
+        "GET": "schemas/page.json"
+      }
+    },
+    {
+      "id": "shipment",
+      "methods": [
+        "GET"
+      ],
+      "path": "/shipments/:id",
+      "summary": "Shipment",
+      "handler": [
+        "::app::shop_shipment"
+      ],
+      "access": {
+        "permission": "shop.sell"
+      },
+      "operations": {
+        "GET": "schemas/record.json"
+      }
+    },
+    {
+      "id": "dispatch",
+      "methods": [
+        "POST"
+      ],
+      "path": "/shipments/:id/dispatch",
+      "summary": "Dispatch",
+      "handler": [
+        "::app::shop_dispatch"
+      ],
+      "access": {
+        "permission": "shop.sell"
+      },
+      "operations": {
+        "POST": "schemas/dispatch.json"
+      }
+    }
+  ],
+  "widgets": {
+    "namespace": "shop",
+    "elements": {
+      "cart_link": {
+        "template": "shop-cart_link.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "cart_link"
+        ],
+        "properties": {
+          "style": {
+            "type": "string",
+            "default": "icon_text"
+          },
+          "icon": {
+            "type": "string",
+            "default": "lucide/shopping-cart"
+          },
+          "badge": {
+            "type": "string",
+            "default": "auto"
+          }
+        }
+      },
+      "cart": {
+        "template": "shop-cart.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "cart"
+        ],
+        "properties": {},
+        "access": {
+          "signedIn": true
+        }
+      },
+      "add_to_cart": {
+        "template": "shop-add_to_cart.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "add_to_cart"
+        ],
+        "properties": {
+          "variant": {
+            "type": "string"
+          }
+        }
+      },
+      "checkout": {
+        "template": "shop-checkout.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "checkout"
+        ],
+        "properties": {
+          "selection": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "access": {
+          "signedIn": true
+        }
+      },
+      "orders": {
+        "template": "shop-orders.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "orders"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1
+          }
+        },
+        "access": {
+          "signedIn": true
+        }
+      },
+      "order": {
+        "template": "shop-order.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "access": {
+          "signedIn": true
+        }
+      },
+      "shipments": {
+        "template": "shop-shipments.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "shipments"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1
+          }
+        },
+        "access": {
+          "permission": "shop.sell"
+        }
+      },
+      "shipment": {
+        "template": "shop-shipment.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "shipment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "access": {
+          "permission": "shop.sell"
+        }
+      },
+      "recent_orders": {
+        "template": "shop-recent_orders.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "recent_orders"
+        ],
+        "properties": {},
+        "access": {
+          "signedIn": true
+        }
+      },
+      "recent_shipments": {
+        "template": "shop-recent_shipments.jinja",
+        "catalog": "shop_ui",
+        "prepare": [
+          "::ttrek::web::shop::prepare",
+          "recent_shipments"
+        ],
+        "properties": {},
+        "access": {
+          "permission": "shop.sell"
+        }
+      }
+    }
+  },
+  "commands": {
+    "::shop": {
+      "arguments": [
+        "operation",
+        "?arguments?"
+      ],
+      "summary": "Read the cart, review delivery, reserve a purchase or fulfill a shipment as the current caller.",
+      "returns": "A dictionary, a public record ID, or an updated revision as documented in the shop manual."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{% include "widgets.jinja" %}
+<link rel="stylesheet" href="{{ base }}/_assets/shop.css">
+<section class="ttrek-shop ttrek-shop-cart">
+  <h1>{{ widget("shop_ui:cart") }}</h1>
+  {% for group in groups %}
+  <section class="shop-panel">
+    <h2>{{ widget("shop_ui:seller") }} {{ group.seller_name }}</h2>
+    {% for line in group.lines %}
+    <div class="shop-line">
+      <div>
+        <strong>{{ line.title }}</strong> {{ line.label }}
+        <div>{{ line.unit_amount_label }} × {{ line.quantity }}</div>
+      </div>
+      <b>{{ line.amount_label }}</b>
+    </div>
+    {% if line.price_changed %}
+    <p class="shop-notice">{{ widget("shop_ui:changed") }} {{ line.seen_amount_label }} → {{ line.unit_amount_label }}</p>
+    {% endif %}
+    {% if not line.available %}<p class="shop-notice">{{ widget("shop_ui:unavailable") }}</p>{% endif %}
+    <div class="shop-actions">
+      <form method="post" action="{{ base }}/cart/{{ line.line_id }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>{{ widget("shop_ui:qty") }} <input type="number" min="0" max="9999" name="quantity" value="{{ line.quantity }}" required></label>
+        <button class="shop-action shop-secondary">{{ widget("shop_ui:save_qty") }}</button>
+      </form>
+      <form method="post" action="{{ base }}/cart/{{ line.line_id }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="quantity" value="0">
+        <button class="shop-action shop-secondary">{{ widget("shop_ui:remove") }}</button>
+      </form>
+    </div>
+    {% endfor %}
+    <div class="shop-total"><span>{{ widget("shop_ui:subtotal") }}</span><b>{{ group.subtotal_label }}</b></div>
+    {% if checkout_mode != "combined" %}
+    <a class="shop-action" href="{{ base }}/checkout?selection={{ group.seller_id|urlencode }}">{{ widget("shop_ui:continue") }}</a>
+    {% endif %}
+  </section>
+  {% else %}
+  <p class="shop-empty">{{ widget("shop_ui:empty") }}</p>
+  {% endfor %}
+  {% if groups and checkout_mode == "combined" %}
+  <a class="shop-action" href="{{ base }}/checkout">{{ widget("shop_ui:continue") }}</a>
+  {% endif %}
+</section>

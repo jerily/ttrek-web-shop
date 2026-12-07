@@ -1,0 +1,310 @@
+{
+  "entries": [
+    {
+      "key": "cart",
+      "translations": {
+        "en": "Cart"
+      }
+    },
+    {
+      "key": "add",
+      "translations": {
+        "en": "Add to cart"
+      }
+    },
+    {
+      "key": "qty",
+      "translations": {
+        "en": "Quantity"
+      }
+    },
+    {
+      "key": "save_qty",
+      "translations": {
+        "en": "Update quantity"
+      }
+    },
+    {
+      "key": "remove",
+      "translations": {
+        "en": "Remove"
+      }
+    },
+    {
+      "key": "subtotal",
+      "translations": {
+        "en": "Items subtotal"
+      }
+    },
+    {
+      "key": "delivery",
+      "translations": {
+        "en": "Delivery"
+      }
+    },
+    {
+      "key": "total",
+      "translations": {
+        "en": "Total"
+      }
+    },
+    {
+      "key": "review",
+      "translations": {
+        "en": "Review delivery and total"
+      }
+    },
+    {
+      "key": "continue",
+      "translations": {
+        "en": "Continue to checkout"
+      }
+    },
+    {
+      "key": "pay",
+      "translations": {
+        "en": "Continue to payment"
+      }
+    },
+    {
+      "key": "empty",
+      "translations": {
+        "en": "Your cart is empty."
+      }
+    },
+    {
+      "key": "orders",
+      "translations": {
+        "en": "Your orders"
+      }
+    },
+    {
+      "key": "recent_orders",
+      "translations": {
+        "en": "Recent orders"
+      }
+    },
+    {
+      "key": "recent_shipments",
+      "translations": {
+        "en": "Recent shipments"
+      }
+    },
+    {
+      "key": "shipments",
+      "translations": {
+        "en": "Your shipments"
+      }
+    },
+    {
+      "key": "order",
+      "translations": {
+        "en": "Order"
+      }
+    },
+    {
+      "key": "shipment",
+      "translations": {
+        "en": "Shipment"
+      }
+    },
+    {
+      "key": "view_orders",
+      "translations": {
+        "en": "View all orders"
+      }
+    },
+    {
+      "key": "view_shipments",
+      "translations": {
+        "en": "View all shipments"
+      }
+    },
+    {
+      "key": "empty_orders",
+      "translations": {
+        "en": "You have no orders yet."
+      }
+    },
+    {
+      "key": "empty_shipments",
+      "translations": {
+        "en": "You have no shipments to fulfill."
+      }
+    },
+    {
+      "key": "seller",
+      "translations": {
+        "en": "Seller"
+      }
+    },
+    {
+      "key": "changed",
+      "translations": {
+        "en": "Price changed since you added this item."
+      }
+    },
+    {
+      "key": "unavailable",
+      "translations": {
+        "en": "This quantity is unavailable. Update or remove this line."
+      }
+    },
+    {
+      "key": "checkout",
+      "translations": {
+        "en": "Checkout"
+      }
+    },
+    {
+      "key": "needs_destination",
+      "translations": {
+        "en": "Choose a delivery address to see the delivery charge."
+      }
+    },
+    {
+      "key": "choose_seller",
+      "translations": {
+        "en": "Choose a seller in your cart to continue."
+      }
+    },
+    {
+      "key": "stock_changed",
+      "translations": {
+        "en": "Stock changed. Update the affected items in your cart."
+      }
+    },
+    {
+      "key": "delivery_unavailable",
+      "translations": {
+        "en": "Delivery is unavailable for this address. Choose another destination."
+      }
+    },
+    {
+      "key": "amount_too_large",
+      "translations": {
+        "en": "Reduce the quantity to continue."
+      }
+    },
+    {
+      "key": "payments_unavailable",
+      "translations": {
+        "en": "Checkout is temporarily unavailable."
+      }
+    },
+    {
+      "key": "back",
+      "translations": {
+        "en": "Return to cart"
+      }
+    },
+    {
+      "key": "address",
+      "translations": {
+        "en": "Delivery address"
+      }
+    },
+    {
+      "key": "cancel",
+      "translations": {
+        "en": "Cancel order"
+      }
+    },
+    {
+      "key": "resume",
+      "translations": {
+        "en": "Resume payment"
+      }
+    },
+    {
+      "key": "dispatch",
+      "translations": {
+        "en": "Mark dispatched"
+      }
+    },
+    {
+      "key": "next",
+      "translations": {
+        "en": "Next page"
+      }
+    },
+    {
+      "key": "previous",
+      "translations": {
+        "en": "Previous page"
+      }
+    },
+    {
+      "key": "pending",
+      "translations": {
+        "en": "Awaiting payment"
+      }
+    },
+    {
+      "key": "paid",
+      "translations": {
+        "en": "Paid"
+      }
+    },
+    {
+      "key": "canceled",
+      "translations": {
+        "en": "Canceled"
+      }
+    },
+    {
+      "key": "placed",
+      "translations": {
+        "en": "Ready to pack"
+      }
+    },
+    {
+      "key": "dispatched",
+      "translations": {
+        "en": "Dispatched"
+      }
+    },
+    {
+      "key": "units",
+      "translations": {
+        "en": "items in cart"
+      }
+    },
+    {
+      "key": "sold_out",
+      "translations": {
+        "en": "Sold out"
+      }
+    },
+    {
+      "key": "signin",
+      "translations": {
+        "en": "Sign in to add to cart"
+      }
+    },
+    {
+      "key": "delivery_unconfigured",
+      "translations": {
+        "en": "Delivery rates have not been set up for this seller yet."
+      }
+    },
+    {
+      "key": "change_address",
+      "translations": {
+        "en": "Change delivery address"
+      }
+    },
+    {
+      "key": "all_orders",
+      "translations": {
+        "en": "View all orders"
+      }
+    },
+    {
+      "key": "all_shipments",
+      "translations": {
+        "en": "View all shipments"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{% include "widgets.jinja" %}
+<link rel="stylesheet" href="{{ base }}/_assets/shop.css">
+<section class="ttrek-shop ttrek-shop-orders">
+  <h2>{{ widget("shop_ui:orders") }}</h2>
+  <ul class="shop-history">
+    {% for row in orders %}
+    <li class="shop-line" data-state="{{ row.state }}">
+      <a href="{{ base }}/orders/{{ row.public_id }}">{{ row.support_id | default(row.public_id, true) }}</a>
+      <span class="shop-status">{{ widget("shop_ui:" ~ row.state) }}</span>
+      <span>{{ row.total_label }}</span>
+    </li>
+    {% else %}
+    <li class="shop-empty">{{ widget("shop_ui:empty_orders") }}</li>
+    {% endfor %}
+  </ul>
+  <div class="shop-actions">
+    {% if page > 1 %}<a rel="prev" href="?page={{ page - 1 }}">{{ widget("shop_ui:previous") }}</a>{% endif %}
+    {% if next_page %}<a rel="next" href="?page={{ next_page }}">{{ widget("shop_ui:next") }}</a>{% endif %}
+  </div>
+</section>

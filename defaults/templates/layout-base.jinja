@@ -1,0 +1,3 @@
+<!doctype html>
+<html lang="{{ locale | default('en', true) }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title | default('Shop', true) }}</title>{% include "page-assets.jinja" %}</head>
+<body><main>{% block body %}{% block content %}{% endblock %}{% endblock %}</main><footer>{% include "i18n-edit.jinja" %}</footer></body></html>

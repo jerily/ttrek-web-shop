@@ -1,0 +1,108 @@
+package require tcltest
+namespace import ::tcltest::test
+set root [file dirname [file dirname [file normalize [info script]]]]
+lappend auto_path $root
+package require ttrek-web-shop
+package require ttrek-web-host
+package require tpersist-sqlite
+package require twebserver
+package require ttrek-web-widgets
+proc payment {op args} {
+    switch -- $op {
+        availability {return 1}
+        order_checkout {lappend ::charges $args; return [dict create id checkout_[llength $::charges] checkout_url /billing/orders/[llength $::charges]]}
+        close_checkout {return canceled}
+    }
+    error "Unexpected payments command $op"
+}
+proc address {op args} {
+    switch -- $op {
+        normalize {return [dict filter [lindex $args 0] key name country]}
+        format {return [dict get [lindex $args 0] name]}
+    }
+    error "Unexpected address operation $op"
+}
+proc with_session {buyer method script} {
+    set services [dict create payments payment address_book address address_book_picker {apply {{args} {return {<div>Destination</div>}}}} accounts [list apply {{uid op perm} {expr {$uid in {merchant seller2}}}} $buyer] csrf {apply {{op args} {expr {$op eq "issue" ? "ok" : [lindex $args 0] eq "ok"}}}}]
+    set user [expr {$buyer eq {} ? {} : [dict create id $buyer]}]
+    set session [::ttrek::web::shop::Request new [list ::ttrek::web::host::request_data $::db $::runtime [expr {$method eq "POST"}]] $services {ttrek-web-shop /store ttrek-web-user /account} {checkout_mode combined} [dict create method $method] $user]
+    interp alias {} shop {} ::ttrek::web::shop::safe_interp_shop $session [expr {$method eq "POST" ? "write" : "read"}]
+    try {
+        ::tpersist::db_transaction $::db [list ::ttrek::web::shop::within $session [list uplevel 1 $script]]
+    } finally {interp alias {} shop {}; $session destroy}
+}
+set db [::tpersist::db_connect_config {db_dialect sqlite sqlite_path :memory:}]
+set schema [file join $root sql shop.json]
+::ttrek::web::host::apply_schemas $db [list $schema]
+set runtime [::ttrek::web::host::initialize {} {} $schema]
+set charges {}
+test shop-1 {guest, mounted URLs and safe read access} -body {
+    with_session {} GET {list [shop cart-summary] [catch {shop cart}] [catch {shop add-item foo 1 bad}]}
+} -result {{cart_url /account/login?return_to=%2Fstore%2Fcart unit_count 0} 1 1}
+test shop-2 {a changed rate must be reviewed and is charged just once per seller} -body {
+    with_session merchant POST {
+        set ::p [shop save-product {} 0 Shirt ok]
+        set ::v [shop save-variant $::p {} 0 Blue 3000 5 1 ok]
+        shop set-delivery-rate * US Standard 500 6000 0 ok
+    }
+    with_session seller2 POST {
+        set bookProduct [shop save-product {} 0 Book ok]
+        set ::book [shop save-variant $bookProduct {} 0 {} 2000 5 1 ok]
+    }
+    with_session buyer POST {shop add-item $::v 2 ok; shop add-item $::book 1 ok}
+    set ::destination {country US name Ada}
+    set quote [with_session buyer GET {shop review-checkout * $::destination}]
+    set ::token [dict get $quote review_token]
+    with_session merchant POST {shop set-delivery-rate * US Post 600 6000 1 ok}
+    set stale [catch {with_session buyer POST {shop reserve-checkout $::token $::destination ok}} message options]
+    set quote [with_session buyer GET {shop review-checkout * $::destination}]
+    set ::token [dict get $quote review_token]
+    set saved [with_session buyer POST {shop reserve-checkout $::token $::destination ok}]
+    set retry [with_session buyer POST {shop reserve-checkout $::token {} ok}]
+    set ::order [dict get $saved order_id]
+    list $stale [lindex [dict get $options -errorcode] 2] [dict get $quote total] [expr {$saved eq $retry}] $::charges [with_session buyer GET {dict get [shop cart-summary] unit_count}]
+} -result {1 409 8600 1 {{8600 usd}} 0}
+test shop-3 {verified replay gives each seller a scoped parcel and a frozen receipt} -body {
+    set session [::ttrek::web::shop::Request new [list ::ttrek::web::host::request_data $db $runtime true] {} {} {} {} {id buyer}]
+    try {::tpersist::db_transaction $db {$session settle checkout_1 succeeded; $session settle checkout_1 succeeded}} finally {$session destroy}
+    set ::parcel [with_session merchant GET {dict get [lindex [dict get [shop list-shipments] shipments] 0] public_id}]
+    set scoped [catch {with_session seller2 GET {shop get-shipment $::parcel}}]
+    set r [with_session buyer GET {shop get-order $::order}]
+    list $scoped [dict get $r state] [llength [dict get $r shipments]] [dict get $r total] [catch {with_session other GET {shop get-order $::order}}]
+} -result {1 paid 2 8600 1}
+test shop-4 {installed registry renders the package widget through the read-only command} -body {
+    set registry [::ttrek::web::widgets::Registry new]
+    try {
+        $registry register ttrek-web-shop {}
+        set plan [$registry collect {shop/cart_link {style icon badge always} bag}]
+        set fields [with_session buyer GET [list $registry fragments $plan {} {}]]
+        set html [lindex [dict get [lindex [dict get $fields widget_fragments] 1] bag] 1]
+        list [string match {*href="/store/cart"*} $html] [string match {*class="shop-badge">0*} $html]
+    } finally {$registry destroy}
+} -result {1 1}
+test shop-5 {browse the shared stock ledger and paginate the public catalog} -body {
+    with_session {} GET {
+        set page [shop list-products 1 1]
+        set item [shop get-product $::p]
+        list [dict get $page next_page] [dict get [lindex [dict get $page products] 0] title] \
+            [dict get [lindex [dict get $item variants] 0] stock]
+    }
+} -result {2 Book 3}
+test shop-6 {unsupported and unconfigured delivery and replayed cancellation} -body {
+    with_session buyer POST {shop add-item $::book 1 ok}
+    set quote [with_session buyer GET {shop review-checkout * $::destination}]
+    set id [dict get [with_session buyer POST {shop reserve-checkout [dict get $quote review_token] $::destination ok}] order_id]
+    set result [with_session buyer POST {shop cancel-order $id ok; shop cancel-order $id ok}]
+    with_session buyer POST {shop add-item $::book 1 ok}
+    list [dict get $result state] [with_session buyer GET {dict get [shop get-variant $::book] stock}] \
+        [with_session buyer GET {dict get [shop review-checkout * {name Ada country CA}] state}]
+} -result {canceled 4 delivery_unavailable}
+test shop-7 {generated handlers see app-owned tables and access private data through shop} -body {
+    set broker [list ::ttrek::web::host::request_data $::db $::runtime false]
+    set denied [catch {::ttrek::web::shop::app_data $broker db_execute [::tpersist::db_select shop_purchases]} msg opts]
+    list [::ttrek::web::shop::app_data $broker db_tables] $denied [dict get $opts -errorcode]
+} -result {{} 1 {TTREK DATA 403}}
+::tpersist::db_disconnect $db
+set failed $::tcltest::numTests(Failed)
+::tcltest::cleanupTests
+exit [expr {$failed>0}]

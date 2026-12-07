@@ -1,0 +1,34 @@
+{% include "widgets.jinja" %}
+<link rel="stylesheet" href="{{ base }}/_assets/shop.css">
+<section class="ttrek-shop ttrek-shop-order" data-state="{{ state }}">
+  <h1>{{ widget("shop_ui:order") }} {{ support_id }}</h1>
+  <p class="shop-status" role="status">{{ widget("shop_ui:" ~ state) }}</p>
+  <div class="shop-panel">
+    {% for line in lines %}
+    <div class="shop-line">
+      <div>
+        <strong>{{ line.title }}</strong> {{ line.label }}
+        <div>{{ line.unit_amount_label }} × {{ line.quantity }}</div>
+      </div>
+      <b>{{ line.amount_label }}</b>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="shop-total"><span>{{ widget("shop_ui:subtotal") }}</span>{{ subtotal_label }}</div>
+  {% for group in groups %}
+  <div class="shop-total"><span>{{ widget("shop_ui:delivery") }} · {{ group.seller_name }} · {{ group.method }}</span>{{ group.delivery_fee_label }}</div>
+  {% endfor %}
+  <div class="shop-total"><strong>{{ widget("shop_ui:total") }}</strong><strong>{{ total_label }}</strong></div>
+  <h2>{{ widget("shop_ui:address") }}</h2>
+  <address class="shop-address">{{ delivery }}</address>
+  {% if state == "pending" %}
+  <script defer data-payment-pending src="{{ updates_url }}"></script>
+  <div class="shop-actions">
+    <a class="shop-action" href="{{ checkout_url }}">{{ widget("shop_ui:resume") }}</a>
+    <form method="post" action="{{ base }}/orders/{{ public_id }}/cancel">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="shop-action shop-secondary">{{ widget("shop_ui:cancel") }}</button>
+    </form>
+  </div>
+  {% endif %}
+</section>

@@ -1,0 +1,465 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "name": "shop_listings",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "public_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true,
+          "unique": true
+        },
+        "seller_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "title": {
+          "type": "varchar",
+          "length": 180,
+          "not_null": true
+        },
+        "revision": {
+          "type": "integer",
+          "not_null": true
+        },
+        "seller_name": {
+          "type": "varchar",
+          "length": 180,
+          "not_null": true
+        }
+      }
+    },
+    {
+      "name": "shop_variants",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "public_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true,
+          "unique": true
+        },
+        "product_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "seller_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "label": {
+          "type": "varchar",
+          "length": 120,
+          "not_null": true
+        },
+        "unit_amount": {
+          "type": "integer",
+          "not_null": true,
+          "check": "unit_amount >= 1"
+        },
+        "stock": {
+          "type": "integer",
+          "not_null": true,
+          "check": "stock >= 0"
+        },
+        "revision": {
+          "type": "integer",
+          "not_null": true
+        },
+        "active": {
+          "type": "integer",
+          "not_null": true
+        }
+      },
+      "indexes": [
+        {
+          "name": "shop_variants_product",
+          "columns": [
+            "product_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "shop_baskets",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "buyer": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true,
+          "unique": true
+        }
+      }
+    },
+    {
+      "name": "shop_basket_lines",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "public_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true,
+          "unique": true
+        },
+        "buyer": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "variant_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "quantity": {
+          "type": "integer",
+          "not_null": true,
+          "check": "quantity > 0"
+        },
+        "seen_amount": {
+          "type": "integer",
+          "not_null": true
+        },
+        "revision": {
+          "type": "integer",
+          "not_null": true
+        }
+      },
+      "indexes": [
+        {
+          "name": "shop_basket_lines_buyer_variant",
+          "columns": [
+            "buyer",
+            "variant_id"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "shop_delivery_rates",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "owner": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "country": {
+          "type": "varchar",
+          "length": 2,
+          "not_null": true
+        },
+        "method": {
+          "type": "varchar",
+          "length": 80,
+          "not_null": true
+        },
+        "fee": {
+          "type": "integer",
+          "not_null": true,
+          "check": "fee >= 0"
+        },
+        "threshold": {
+          "type": "integer",
+          "not_null": true
+        },
+        "revision": {
+          "type": "integer",
+          "not_null": true
+        }
+      },
+      "indexes": [
+        {
+          "name": "shop_delivery_rates_destination",
+          "columns": [
+            "owner",
+            "country"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "shop_purchases",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "public_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true,
+          "unique": true
+        },
+        "support_id": {
+          "type": "varchar",
+          "length": 15,
+          "not_null": true,
+          "unique": true
+        },
+        "buyer": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "review_token": {
+          "type": "varchar",
+          "length": 220,
+          "not_null": true
+        },
+        "state": {
+          "type": "varchar",
+          "length": 16,
+          "not_null": true
+        },
+        "checkout_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true,
+          "unique": true
+        },
+        "checkout_url": {
+          "type": "text",
+          "not_null": true
+        },
+        "currency": {
+          "type": "varchar",
+          "length": 3,
+          "not_null": true
+        },
+        "subtotal": {
+          "type": "integer",
+          "not_null": true
+        },
+        "delivery_fee": {
+          "type": "integer",
+          "not_null": true
+        },
+        "total": {
+          "type": "integer",
+          "not_null": true
+        },
+        "delivery": {
+          "type": "text",
+          "not_null": true
+        },
+        "created_at": {
+          "type": "integer",
+          "not_null": true
+        }
+      },
+      "indexes": [
+        {
+          "name": "shop_purchases_buyer_review",
+          "columns": [
+            "buyer",
+            "review_token"
+          ],
+          "unique": true
+        },
+        {
+          "name": "shop_purchases_buyer",
+          "columns": [
+            "buyer",
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "shop_purchase_lines",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "order_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "variant_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "seller_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "title": {
+          "type": "varchar",
+          "length": 180,
+          "not_null": true
+        },
+        "label": {
+          "type": "varchar",
+          "length": 120,
+          "not_null": true
+        },
+        "quantity": {
+          "type": "integer",
+          "not_null": true,
+          "check": "quantity > 0"
+        },
+        "unit_amount": {
+          "type": "integer",
+          "not_null": true
+        }
+      },
+      "indexes": [
+        {
+          "name": "shop_purchase_lines_order",
+          "columns": [
+            "order_id",
+            "seller_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "shop_delivery_groups",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "order_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "seller_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "method": {
+          "type": "varchar",
+          "length": 80,
+          "not_null": true
+        },
+        "subtotal": {
+          "type": "integer",
+          "not_null": true
+        },
+        "delivery_fee": {
+          "type": "integer",
+          "not_null": true
+        },
+        "seller_name": {
+          "type": "varchar",
+          "length": 180,
+          "not_null": true
+        }
+      },
+      "indexes": [
+        {
+          "name": "shop_delivery_groups_seller_order",
+          "columns": [
+            "order_id",
+            "seller_id"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "shop_parcels",
+      "columns": {
+        "id": {
+          "type": "integer",
+          "not_null": true,
+          "primary_key": true,
+          "auto_increment": true
+        },
+        "public_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true,
+          "unique": true
+        },
+        "order_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "seller_id": {
+          "type": "varchar",
+          "length": 128,
+          "not_null": true
+        },
+        "state": {
+          "type": "varchar",
+          "length": 16,
+          "not_null": true
+        },
+        "revision": {
+          "type": "integer",
+          "not_null": true
+        }
+      },
+      "indexes": [
+        {
+          "name": "shop_parcels_seller_order",
+          "columns": [
+            "order_id",
+            "seller_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "shop_parcels_queue",
+          "columns": [
+            "seller_id",
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    }
+  ]
+}

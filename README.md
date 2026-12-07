@@ -1,0 +1,80 @@
+# Stocked storefronts
+
+Mount `ttrek-web-shop` with accounts, i18n, address book and payments. The generator's `shop` skeleton installs these at `/shop`, `/user`, `/i18n`, `/addresses` and `/billing`, respectively, plus mail. Use the mounted cart, checkout, orders and shipments from a shared layout, or embed the widgets on app pages. The shop uses the public payments command to create or close a checkout. Verified settlement creates one packing record for each fulfilling seller.
+
+Set an explicit mount ID when configuring settings. Choose `single_seller` to buy one seller group at a time or `combined` for one charge across sellers. For a single retailer set a stable `merchant_id` so all authorized staff fulfill together. Independent sellers use their own account IDs.
+
+```json
+{"package":"ttrek-web-shop","id":"shop","prefix":"/shop","settings":{"checkout_mode":"single_seller","merchant_id":"studio"}}
+```
+
+For a storefront like `example-shop`, publish one variant for each simple product. For a marketplace, use one product with a variant for each separately stocked option. Keep the example’s categories, media and seller policies in the app. Link app-owned details to the public product or variant ID. Existing installations have their own carts, reservations and payment records. A cutover needs to reconcile pending reservations and preserve receipt URLs and checkout ownership.
+
+## Shop operations
+
+Call `shop` in the current request. Prices, fees and thresholds are integer USD cents. Private reads use the signed-in actor. Use the public operations for package-owned records. Each form write verifies its CSRF token and runs in the request transaction. Seller operations require `shop.sell`. Delivery configuration requires `shop.delivery`. A stale revision or price review returns 409. Invalid arguments return 422 and another buyer’s order returns 404.
+
+| Operation | Result |
+| --- | --- |
+| `shop cart-summary` | Dictionary with `unit_count` and `cart_url`. Guests get a sign-in URL with a return destination. |
+| `shop save-product $product $revision $title $csrf` | Public product ID. Supply an empty ID and revision 0 to create. |
+| `shop save-variant $product $variant $revision $label $unit_amount $stock $active $csrf` | Public variant ID. A plain product has one variant with an empty label. Set active to 0 to retire a variant. |
+| `shop list-products ?page? ?limit?`, `shop get-product $product` | Browse products with active variants, or get all published options for one product. |
+| `shop get-delivery-rate $seller $country` | Delivery administrators can read the current revision and terms before editing. |
+| `shop get-variant $variant` | Published title, label, unit amount, currency, stock, owner, product ID and revision. |
+| `shop add-item $variant $quantity $csrf`, `shop set-quantity $line $quantity $csrf` | Public cart line ID. A quantity of zero removes a line. |
+| `shop cart` | Seller groups containing lines and subtotals, currency and checkout mode. |
+| `shop set-delivery-rate $seller $country $method $fee $threshold $revision $csrf` | New revision. Use seller `*` for a shop-wide rate or a seller ID for an override. A threshold of -1 disables free delivery. Set a fee of 0 for explicitly free delivery. |
+| `shop review-checkout $selection ?destination?` | Seller groups, subtotal, delivery fee, total, currency, state and review token. Select a seller ID or `*` in combined mode. Pass an address book form dictionary to quote delivery. Display the payable total only in the `ready` state. |
+| `shop reserve-checkout $review_token $destination $csrf` | Dictionary with `order_id` and `checkout_url`. Retrying an accepted review reopens its order. |
+| `shop list-orders ?page? ?limit?`, `shop get-order $id` | Paginated buyer history or an order with purchased lines, delivery groups and shipments. |
+| `shop cancel-order $id $csrf` | Current order. Stock is released when the payments command confirms cancellation. |
+| `shop list-shipments ?page? ?limit?`, `shop get-shipment $id` | Seller queue or that seller’s packing record and delivery details. |
+| `shop dispatch-shipment $id $revision $csrf` | New revision after dispatch. |
+
+### Header and checkout
+
+A shared layout provider can collect `{shop/cart_link {style icon_text icon lucide/shopping-bag badge auto} header_bag}`. Include `widgets.jinja` and place `{{ widget("header_bag") }}` in the header. A custom page handler can call `set summary [shop cart-summary]` and expose its `unit_count` and `cart_url` to the template. The count includes requested units, including a line whose stock changed.
+
+Collect `shop/checkout` to display an address picker, delivery review and payment handoff. A custom review handler can use the same operations. After verifying the form token, call `shop review-checkout $selection $form` and show the name, destination, every seller's merchandise subtotal, delivery method and fee, and the combined total. The confirmation form returns the review token and destination. In the signed-in reservation POST use:
+
+```tcl
+set form [dict get $request input body]
+set reservation [shop reserve-checkout [dict get $form review_token] $form [dict get $form csrf]]
+return [redirect [dict get $reservation checkout_url]]
+```
+
+Configure one standard rate per destination country. A seller-specific rule takes precedence. A threshold applies to that seller's merchandise subtotal. A missing destination prompts address selection. A missing rate blocks reservation for that destination. Reopening a receipt reads its stored breakdown. Wire app settlement callbacks for any app-owned purchases alongside the mounted shop.
+
+### Widget styling
+
+Every widget loads the mount’s `/_assets/shop.css` in the `ttrek-shop` cascade layer. Normal rules in the app stylesheet override the defaults. The package page extends `layout-base.jinja` and fills its `content` block. For one master across shopping and billing pages, put the `content` block inside a `body` block. Load the app stylesheet in that master. Tune `--shop-width` for the page measure and `--shop-icon-size` for the header glyph. Target `.ttrek-shop-order[data-state="pending"] .shop-status` to distinguish a pending receipt.
+
+| Placement | Properties and CSS hooks |
+| --- | --- |
+| `shop/cart_link` | `style` accepts `text`, `icon`, `icon_text`. `icon` names a catalog glyph. `badge` accepts `auto`, `always`, `hidden`. Scope header rules to `.ttrek-shop-cart-link` and `.shop-badge`. |
+| `shop/add_to_cart` | Required `variant` public ID. Style quantity inputs and the primary button under `.ttrek-shop-add-to-cart`. |
+| `shop/cart`, `shop/checkout` | Scope to `.ttrek-shop-cart` or `.ttrek-shop-checkout`. Use `.shop-panel`, `.shop-line`, `.shop-total`, `.shop-notice` and `.shop-actions` for seller groups, amounts, warnings and controls. Checkout accepts a `selection` seller ID. |
+| `shop/orders`, `shop/shipments` | Optional `page`. Style `.shop-history` and `.shop-empty`. The two `shop/recent_orders` and `shop/recent_shipments` widgets show three records. |
+| `shop/order`, `shop/shipment` | Required public `id`. Style purchase lines, `.shop-address`, payment state and dispatch controls inside the widget root. |
+
+```css
+.site-header .ttrek-shop-cart-link {
+  --shop-badge-bg: var(--brand);
+  --shop-badge-fg: var(--on-brand);
+}
+.ttrek-shop {
+  --shop-text: var(--ink);
+  --shop-muted: var(--muted);
+  --shop-surface: var(--paper);
+  --shop-border: var(--rule);
+  --shop-action-bg: var(--brand);
+  --shop-action-fg: var(--on-brand);
+  --shop-link: var(--brand);
+  --shop-focus: var(--focus-ring);
+  --shop-panel-radius: .5rem;
+  --shop-space: 1.25rem;
+}
+```
+
+Style the address book form with `.ttrek-shop-checkout .address-book-picker` and `.address-choice`. A pending receipt loads the billing mount’s status watcher. It refreshes the page when settlement changes the order. Use the billing mount's layout and styling hooks for card entry. Check keyboard focus, a narrow cart, an unavailable destination, changed stock, a pending payment and a paid receipt. Translate package labels in the app's `shop_ui` catalog.

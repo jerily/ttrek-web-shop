@@ -1,0 +1,47 @@
+{% include "widgets.jinja" %}
+<link rel="stylesheet" href="{{ base }}/_assets/shop.css">
+<section class="ttrek-shop ttrek-shop-checkout" data-state="{{ state }}">
+  <h1>{{ widget("shop_ui:checkout") }}</h1>
+  <a href="{{ base }}/cart">{{ widget("shop_ui:back") }}</a>
+  {% for group in groups %}
+  <section class="shop-panel">
+    <h2>{{ widget("shop_ui:seller") }} {{ group.seller_name }}</h2>
+    {% for line in group.lines %}
+    <div class="shop-line">
+      <div>
+        <strong>{{ line.title }}</strong> {{ line.label }}
+        <div>{{ line.unit_amount_label }} × {{ line.quantity }}</div>
+      </div>
+      <b>{{ line.amount_label }}</b>
+    </div>
+    {% endfor %}
+    <div class="shop-total"><span>{{ widget("shop_ui:subtotal") }}</span><b>{{ group.subtotal_label }}</b></div>
+    {% if group.delivery_fee is defined %}
+    <div class="shop-total"><span>{{ widget("shop_ui:delivery") }} · {{ group.method }}</span><b>{{ group.delivery_fee_label }}</b></div>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% if state == "ready" %}
+  <h2>{{ widget("shop_ui:address") }}</h2>
+  <address class="shop-address">{{ delivery_label }}</address>
+  <div class="shop-total"><strong>{{ widget("shop_ui:total") }}</strong><strong>{{ total_label }}</strong></div>
+  <form method="post" action="{{ base }}/checkout/reserve">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="review_token" value="{{ review_token }}">
+    {% for field in address_fields %}<input type="hidden" name="{{ field.name }}" value="{{ field.value }}">{% endfor %}
+    <button class="shop-action">{{ widget("shop_ui:pay") }}</button>
+  </form>
+  {% else %}
+  <p role="status" class="shop-notice">{{ widget("shop_ui:" ~ state) }}</p>
+  {% endif %}
+  {% if groups %}
+  {% if state == "ready" %}<details class="shop-edit-address"><summary>{{ widget("shop_ui:change_address") }}</summary>{% endif %}
+  <form class="shop-panel" method="post" action="{{ base }}/checkout/review">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="selection" value="{{ selection }}">
+    {{ picker | safe }}
+    <button class="shop-action">{{ widget("shop_ui:review") }}</button>
+  </form>
+  {% if state == "ready" %}</details>{% endif %}
+  {% endif %}
+</section>
