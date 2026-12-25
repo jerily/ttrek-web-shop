@@ -1,0 +1,178 @@
+{% include "widgets.jinja" %}
+{% macro error_notice() %}{% if error %}<p role="alert" class="shop-notice">{{ error }}</p>{% endif %}{% endmacro %}
+<link rel="stylesheet" href="{{ ttrek_cdn['ttrek-web-shop/assets/shop.css'] or base ~ '/_assets/shop.css' }}">
+<section class="ttrek-shop ttrek-shop-delivery-settings">
+  <h1>{{ widget("shop_ui:delivery_settings") }}</h1>
+  <div class="shop-scope">
+    <strong>{% if owner == "*" %}{{ widget("shop_ui:shop_wide") }}{% else %}{{ widget("shop_ui:seller") }} · {{ owner }}{% endif %}</strong>
+    {% if not editing %}
+    <details><summary>{{ widget("shop_ui:change_scope") }}</summary>
+      <form method="get" action="{{ base }}/delivery/settings" class="shop-actions">
+        <label>{{ widget("shop_ui:policy_owner") }}<input name="owner" value="{{ owner }}" required maxlength="128"></label>
+        <button class="shop-action shop-secondary">{{ widget("shop_ui:open_settings") }}</button>
+      </form>
+      <a href="{{ base }}/delivery/settings?owner={{ owner_query }}#shop-catalog-search">{{ widget("shop_ui:find_seller") }}</a>
+    </details>
+    {% endif %}
+  </div>
+  {% if editing %}
+  {% include "page-assets.jinja" %}
+  <section class="shop-panel" id="shop-rule">
+    <h2>{% if edited_rule %}{{ widget("shop_ui:edit_rule") }}{% else %}{{ widget("shop_ui:add_rule") }}{% endif %}</h2>
+    {{ error_notice() }}
+    <form method="post" action="{{ base }}/delivery/settings">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="owner" value="{{ owner }}">
+      <input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="rule" value="{{ edited_rule }}">
+      <div class="shop-form-grid">
+        <label>{{ widget("shop_ui:method_name") }}<input required name="method" maxlength="80" value="{{ editor.method }}"></label>
+        <div><label>{{ widget("shop_ui:delivery_area") }}<select data-combobox required name="country">
+          <option value="*"{% if editor.country == "*" %} selected{% endif %}>{{ widget("shop_ui:worldwide") }}</option>
+          {% for option in countries %}<option value="{{ option.code }}"{% if editor.country == option.code %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select></label></div>
+        <label>{{ widget("shop_ui:base_fee") }}<input required name="price" type="number" step=".01" min="0" value="{{ editor.price }}"></label>
+        <label>{{ widget("shop_ui:free_over") }}<input name="free_over" type="number" step=".01" min="0" value="{{ editor.free_over }}"></label>
+      </div>
+      <details class="shop-pricing"{% if error or editor.basis != "flat" or editor.service != "standard" or editor.region or editor.postal %} open{% endif %}>
+        <summary>{{ widget("shop_ui:advanced_delivery") }}</summary>
+        <div class="shop-form-grid">
+          <label>{{ widget("shop_ui:service_code") }}<input name="service" value="{{ editor.service }}" maxlength="40" required></label>
+          <label>{{ widget("shop_ui:region_filter") }}<input name="region" value="{{ editor.region }}" maxlength="100"></label>
+          <label>{{ widget("shop_ui:postal_filter") }}<input name="postal" value="{{ editor.postal }}" maxlength="21"></label>
+          <label>{{ widget("shop_ui:pricing_basis") }}<select name="basis">
+            <option value="flat"{% if editor.basis == "flat" %} selected{% endif %}>{{ widget("shop_ui:basis_flat") }}</option>
+            <option value="weight"{% if editor.basis == "weight" %} selected{% endif %}>{{ widget("shop_ui:basis_weight") }}</option>
+            <option value="volume"{% if editor.basis == "volume" %} selected{% endif %}>{{ widget("shop_ui:basis_volume") }}</option>
+            <option value="distance"{% if editor.basis == "distance" %} selected{% endif %}>{{ widget("shop_ui:basis_distance") }}</option>
+          </select></label>
+        </div>
+        <fieldset class="shop-band"><legend>{{ widget("shop_ui:band_limits") }}</legend>
+          <div class="shop-form-grid">
+            <label>{{ widget("shop_ui:band_from") }}<input inputmode="numeric" name="minimum" value="{{ editor.minimum }}"></label>
+            <label>{{ widget("shop_ui:band_to") }}<input inputmode="numeric" name="maximum" value="{{ editor.maximum }}"></label>
+          </div>
+        </fieldset>
+        <fieldset class="shop-distance"><legend>{{ widget("shop_ui:distance_pricing") }}</legend>
+          <div class="shop-form-grid">
+            <label>{{ widget("shop_ui:origin_lat") }}<input name="latitude" value="{{ editor.latitude }}"></label>
+            <label>{{ widget("shop_ui:origin_lon") }}<input name="longitude" value="{{ editor.longitude }}"></label>
+            <label>{{ widget("shop_ui:max_radius") }}<input inputmode="numeric" name="radius_km" value="{{ editor.radius_km }}"></label>
+            <label>{{ widget("shop_ui:price_per_km") }}<input inputmode="decimal" name="price_km" value="{{ editor.price_km }}"></label>
+          </div>
+          <label>{{ widget("shop_ui:postal_centres") }}<textarea rows="4" name="postal_centres" placeholder="1010, 35.17, 33.36">{{ editor.postal_centres }}</textarea></label>
+        </fieldset>
+      </details>
+      <div class="shop-actions">
+        <button class="shop-action" name="action" value="save">{{ widget("shop_ui:save_rule") }}</button>
+        <a href="{{ base }}/delivery/settings?owner={{ owner_query }}">{{ widget("shop_ui:cancel_edit") }}</a>
+        {% if edited_rule %}<button class="shop-action shop-secondary shop-remove" name="action" value="remove" formnovalidate>{{ widget("shop_ui:remove_rule") }}</button>{% endif %}
+      </div>
+    </form>
+  </section>
+  {% else %}
+  {% if not sampled and package is not defined and country_rate is not defined %}{{ error_notice() }}{% endif %}
+  {% if dirty %}
+  <div class="shop-draft">
+    <p role="status">{{ widget("shop_ui:unpublished") }}</p>
+    <form class="shop-actions" method="post" action="{{ base }}/delivery/settings">
+      <input type="hidden" name="owner" value="{{ owner }}"><input type="hidden" name="revision" value="{{ revision }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="shop-action" name="action" value="publish">{{ widget("shop_ui:publish_rules") }}</button>
+      <button class="shop-action shop-secondary" name="action" value="discard">{{ widget("shop_ui:discard_changes") }}</button>
+    </form>
+  </div>
+  {% endif %}
+  <section class="shop-panel">
+    <header class="shop-rule-heading"><div><h2>{{ widget("shop_ui:delivery_rules") }}</h2>
+      {% if rules and not dirty %}<small>{{ widget("shop_ui:published_view") }}</small>{% endif %}</div>
+      <a id="shop-rule" class="shop-action{% if dirty %} shop-secondary{% endif %}" href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;rule=new#shop-rule">{{ widget("shop_ui:add_rule") }}</a>
+    </header>
+    <ul class="shop-history">
+      {% for row in rules %}<li class="shop-line shop-rule-row">
+        <div><a href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;rule={{ row.id }}#shop-rule">{{ row.method }}</a>
+          <small>{% if row.country == "*" %}{{ widget("shop_ui:worldwide") }}{% else %}{{ row.country }}{% endif %} {{ row.region }} {{ row.postal }} · {{ widget("shop_ui:basis_" ~ row.basis) }}{% if row.minimum is defined %} · {{ row.minimum }}–{{ row.maximum }}{% endif %}{% if row.radius_km is defined %} · {{ row.radius_km }} km{% endif %}</small></div>
+        <div class="shop-rule-fee"><strong>{{ row.fee_label }}</strong>{% if row.per_km_label is defined %} + {{ row.per_km_label }}/km{% endif %}
+          {% if row.free_label is defined %}<small>{{ widget("shop_ui:free_from") }} {{ row.free_label }}</small>{% endif %}</div>
+      </li>{% else %}<li class="shop-empty">{{ widget("shop_ui:no_rules") }}</li>{% endfor %}
+    </ul>
+  </section>
+  <details class="shop-panel" id="shop-preview"{% if sampled %} open{% endif %}>
+    <summary>{{ widget("shop_ui:preview_title") }}</summary>
+    {% if sampled %}{{ error_notice() }}{% endif %}
+    <form method="post" action="{{ base }}/delivery/settings#shop-preview">
+      <input type="hidden" name="owner" value="{{ owner }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="shop-form-grid">
+        <label>{{ widget("shop_ui:sample_country") }}<input name="sample_country" maxlength="2" required value="{{ sample.sample_country }}"></label>
+        <label>{{ widget("shop_ui:sample_price") }}<input type="number" name="sample_price" min="0" step=".01" value="{{ sample.sample_price }}"></label>
+      </div>
+      <details{% if sample.sample_seller or sample.sample_region or sample.sample_postal or sample.sample_weight or sample.sample_volume %} open{% endif %}>
+        <summary>{{ widget("shop_ui:preview_details") }}</summary>
+        <div class="shop-form-grid">
+          {% if owner == "*" %}<label>{{ widget("shop_ui:sample_seller") }}<input name="sample_seller" value="{{ sample.sample_seller }}" maxlength="128"></label>{% endif %}
+          <label>{{ widget("shop_ui:sample_region") }}<input name="sample_region" value="{{ sample.sample_region }}"></label>
+          <label>{{ widget("shop_ui:sample_postal") }}<input name="sample_postal" value="{{ sample.sample_postal }}"></label>
+          <label>{{ widget("shop_ui:sample_weight") }}<input type="number" name="sample_weight" min="0" value="{{ sample.sample_weight }}"></label>
+          <label>{{ widget("shop_ui:sample_volume") }}<input type="number" name="sample_volume" min="0" value="{{ sample.sample_volume }}"></label>
+        </div>
+      </details>
+      <button class="shop-action shop-secondary" name="action" value="preview">{{ widget("shop_ui:preview_rates") }}</button>
+    </form>
+    {% if sampled and not error %}<ul class="shop-history" aria-live="polite">
+      {% for row in options %}<li class="shop-total">{{ row.method }} <b>{{ row.delivery_fee_label }}</b></li>{% else %}
+      <li>{{ widget("shop_ui:no_preview") }}</li>{% endfor %}
+    </ul>{% endif %}
+  </details>
+  <details class="shop-panel" id="shop-catalog"{% if package is defined or search or catalog_page > 1 %} open{% endif %}>
+    <summary>{{ widget("shop_ui:package_measurements") }}</summary>
+    <form class="shop-actions" method="get" action="{{ base }}/delivery/settings#shop-catalog-search">
+      <input type="hidden" name="owner" value="{{ owner }}">
+      <label>{{ widget("shop_ui:catalog_search") }} <input id="shop-catalog-search" name="search" value="{{ search }}" maxlength="100"></label>
+      <button class="shop-action shop-secondary">{{ widget("shop_ui:find_products") }}</button>
+    </form>
+    <ul class="shop-history">{% for row in variants %}<li class="shop-line">
+      <a href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;variant={{ row.public_id }}#shop-catalog">{{ row.title }} {{ row.label }}</a>
+      <a href="{{ base }}/delivery/settings?owner={{ row.owner_query }}">{{ widget("shop_ui:seller_rates") }} · {{ row.seller_name }}</a>
+    </li>{% endfor %}</ul>
+    {% if catalog_page > 1 %}<a href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;search={{ search_query }}&amp;catalog_page={{ catalog_page - 1 }}#shop-catalog-search">{{ widget("shop_ui:previous") }}</a>{% endif %}
+    {% if catalog_next %}<a href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;search={{ search_query }}&amp;catalog_page={{ catalog_next }}#shop-catalog-search">{{ widget("shop_ui:next") }}</a>{% endif %}
+    {% if package is defined %}
+    <form method="post" action="{{ base }}/delivery/settings">
+      <h3>{{ package.title }} {{ package.label }}</h3>
+      {{ error_notice() }}
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="owner" value="{{ owner }}">
+      <input type="hidden" name="variant" value="{{ package.public_id }}"><input type="hidden" name="revision" value="{{ package.revision }}">
+      <div class="shop-form-grid">
+        <label>{{ widget("shop_ui:weight_g") }}<input type="number" min="0" name="weight_g" value="{{ package.weight_g }}"></label>
+        <label>{{ widget("shop_ui:length_mm") }}<input type="number" min="0" name="length_mm" value="{{ package.length_mm }}"></label>
+        <label>{{ widget("shop_ui:width_mm") }}<input type="number" min="0" name="width_mm" value="{{ package.width_mm }}"></label>
+        <label>{{ widget("shop_ui:height_mm") }}<input type="number" min="0" name="height_mm" value="{{ package.height_mm }}"></label>
+      </div>
+      <button class="shop-action shop-secondary" name="action" value="package">{{ widget("shop_ui:save_package") }}</button>
+    </form>{% endif %}
+  </details>
+  {% if legacy or free_countries or country_rate is defined or page > 1 %}
+  <details class="shop-panel" id="shop-country"{% if country_rate is defined or page > 1 %} open{% endif %}>
+    <summary>{{ widget("shop_ui:country_rates") }}</summary>
+    <p class="shop-note">{{ widget("shop_ui:live_rates") }}</p>
+    {% if free_countries %}<p>{{ widget("shop_ui:free_fallback") }} {{ free_countries }}</p>{% endif %}
+    <ul class="shop-history" id="shop-country-list">{% for row in legacy %}
+      <li><a href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;legacy_country={{ row.country }}#shop-country">{{ row.country }} · {{ row.method }}</a></li>
+    {% endfor %}</ul>
+    {% if page > 1 %}<a href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;page={{ page - 1 }}#shop-country-list">{{ widget("shop_ui:previous") }}</a>{% endif %}
+    {% if next_page %}<a href="{{ base }}/delivery/settings?owner={{ owner_query }}&amp;page={{ next_page }}#shop-country-list">{{ widget("shop_ui:next") }}</a>{% endif %}
+    {% if country_rate is defined %}
+    <form method="post" action="{{ base }}/delivery/settings">
+      <h3>{{ country_rate.country }}</h3>
+      {{ error_notice() }}
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="owner" value="{{ owner }}">
+      <input type="hidden" name="revision" value="{{ country_rate.revision }}"><input type="hidden" name="country" value="{{ country_rate.country }}">
+      <div class="shop-form-grid">
+        <label>{{ widget("shop_ui:method_name") }}<input name="method" required value="{{ country_rate.method }}"></label>
+        <label>{{ widget("shop_ui:base_fee") }}<input type="number" name="price" min="0" step=".01" required value="{{ country_rate.price }}"></label>
+        <label>{{ widget("shop_ui:free_over") }}<input type="number" name="free_over" min="0" step=".01" value="{{ country_rate.free_over }}"></label>
+      </div>
+      <button class="shop-action" name="action" value="country_save">{{ widget("shop_ui:save_country") }}</button>
+      <button class="shop-action shop-secondary" name="action" value="country_remove" formnovalidate>{{ widget("shop_ui:remove_country") }}</button>
+    </form>{% endif %}
+  </details>{% endif %}
+  {% endif %}
+</section>

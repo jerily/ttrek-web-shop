@@ -1,0 +1,7 @@
+{% include "widgets.jinja" %}
+<link rel="stylesheet" href="{{ ttrek_cdn['ttrek-web-shop/assets/shop.css'] or base ~ '/_assets/shop.css' }}">
+<a class="ttrek-shop-cart-link" href="{{ cart_url }}">
+  {% if style != "text" %}<img src="{{ icon_url }}" alt="">{% endif %}
+  <span{% if style == "icon" %} class="shop-sr"{% endif %}>{{ widget("shop_ui:cart") }}</span>
+  {% if show_badge %}<span class="shop-badge">{{ unit_count }}</span><span class="shop-sr">{{ widget("shop_ui:units") }}</span>{% endif %}
+</a>

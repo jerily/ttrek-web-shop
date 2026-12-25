@@ -1,0 +1,742 @@
+{
+  "entries": [
+    {
+      "key": "cart",
+      "translations": {
+        "en": "Cart"
+      }
+    },
+    {
+      "key": "add",
+      "translations": {
+        "en": "Add to cart"
+      }
+    },
+    {
+      "key": "qty",
+      "translations": {
+        "en": "Quantity"
+      }
+    },
+    {
+      "key": "save_qty",
+      "translations": {
+        "en": "Update quantity"
+      }
+    },
+    {
+      "key": "remove",
+      "translations": {
+        "en": "Remove"
+      }
+    },
+    {
+      "key": "subtotal",
+      "translations": {
+        "en": "Items subtotal"
+      }
+    },
+    {
+      "key": "delivery",
+      "translations": {
+        "en": "Delivery"
+      }
+    },
+    {
+      "key": "total",
+      "translations": {
+        "en": "Total"
+      }
+    },
+    {
+      "key": "review",
+      "translations": {
+        "en": "Review delivery and total"
+      }
+    },
+    {
+      "key": "continue",
+      "translations": {
+        "en": "Continue to checkout"
+      }
+    },
+    {
+      "key": "pay",
+      "translations": {
+        "en": "Continue to payment"
+      }
+    },
+    {
+      "key": "empty",
+      "translations": {
+        "en": "Your cart is empty."
+      }
+    },
+    {
+      "key": "orders",
+      "translations": {
+        "en": "Your orders"
+      }
+    },
+    {
+      "key": "recent_orders",
+      "translations": {
+        "en": "Recent orders"
+      }
+    },
+    {
+      "key": "recent_shipments",
+      "translations": {
+        "en": "Recent shipments"
+      }
+    },
+    {
+      "key": "shipments",
+      "translations": {
+        "en": "Your shipments"
+      }
+    },
+    {
+      "key": "order",
+      "translations": {
+        "en": "Order"
+      }
+    },
+    {
+      "key": "shipment",
+      "translations": {
+        "en": "Shipment"
+      }
+    },
+    {
+      "key": "view_orders",
+      "translations": {
+        "en": "View all orders"
+      }
+    },
+    {
+      "key": "view_shipments",
+      "translations": {
+        "en": "View all shipments"
+      }
+    },
+    {
+      "key": "empty_orders",
+      "translations": {
+        "en": "You have no orders yet."
+      }
+    },
+    {
+      "key": "empty_shipments",
+      "translations": {
+        "en": "You have no shipments to fulfill."
+      }
+    },
+    {
+      "key": "seller",
+      "translations": {
+        "en": "Seller"
+      }
+    },
+    {
+      "key": "changed",
+      "translations": {
+        "en": "Price changed since you added this item."
+      }
+    },
+    {
+      "key": "unavailable",
+      "translations": {
+        "en": "This quantity is unavailable. Update or remove this line."
+      }
+    },
+    {
+      "key": "checkout",
+      "translations": {
+        "en": "Checkout"
+      }
+    },
+    {
+      "key": "needs_destination",
+      "translations": {
+        "en": "Choose a delivery address to see the delivery charge."
+      }
+    },
+    {
+      "key": "choose_seller",
+      "translations": {
+        "en": "Choose a seller in your cart to continue."
+      }
+    },
+    {
+      "key": "stock_changed",
+      "translations": {
+        "en": "Stock changed. Update the affected items in your cart."
+      }
+    },
+    {
+      "key": "delivery_unavailable",
+      "translations": {
+        "en": "Delivery is unavailable for this address. Choose another destination."
+      }
+    },
+    {
+      "key": "amount_too_large",
+      "translations": {
+        "en": "Reduce the quantity to continue."
+      }
+    },
+    {
+      "key": "payments_unavailable",
+      "translations": {
+        "en": "Checkout is temporarily unavailable."
+      }
+    },
+    {
+      "key": "back",
+      "translations": {
+        "en": "Return to cart"
+      }
+    },
+    {
+      "key": "address",
+      "translations": {
+        "en": "Delivery address"
+      }
+    },
+    {
+      "key": "cancel",
+      "translations": {
+        "en": "Cancel order"
+      }
+    },
+    {
+      "key": "resume",
+      "translations": {
+        "en": "Resume payment"
+      }
+    },
+    {
+      "key": "dispatch",
+      "translations": {
+        "en": "Mark dispatched"
+      }
+    },
+    {
+      "key": "next",
+      "translations": {
+        "en": "Next page"
+      }
+    },
+    {
+      "key": "previous",
+      "translations": {
+        "en": "Previous page"
+      }
+    },
+    {
+      "key": "pending",
+      "translations": {
+        "en": "Awaiting payment"
+      }
+    },
+    {
+      "key": "paid",
+      "translations": {
+        "en": "Paid"
+      }
+    },
+    {
+      "key": "canceled",
+      "translations": {
+        "en": "Canceled"
+      }
+    },
+    {
+      "key": "placed",
+      "translations": {
+        "en": "Ready to pack"
+      }
+    },
+    {
+      "key": "dispatched",
+      "translations": {
+        "en": "Dispatched"
+      }
+    },
+    {
+      "key": "units",
+      "translations": {
+        "en": "items in cart"
+      }
+    },
+    {
+      "key": "sold_out",
+      "translations": {
+        "en": "Sold out"
+      }
+    },
+    {
+      "key": "signin",
+      "translations": {
+        "en": "Sign in to add to cart"
+      }
+    },
+    {
+      "key": "delivery_unconfigured",
+      "translations": {
+        "en": "Delivery rates have not been set up for this seller yet."
+      }
+    },
+    {
+      "key": "change_address",
+      "translations": {
+        "en": "Change delivery address"
+      }
+    },
+    {
+      "key": "all_orders",
+      "translations": {
+        "en": "View all orders"
+      }
+    },
+    {
+      "key": "all_shipments",
+      "translations": {
+        "en": "View all shipments"
+      }
+    },
+    {
+      "key": "tracking",
+      "translations": {
+        "en": "Tracking reference"
+      }
+    },
+    {
+      "key": "origin",
+      "translations": {
+        "en": "Ships from"
+      }
+    },
+    {
+      "key": "delivery_settings",
+      "translations": {
+        "en": "Delivery settings"
+      }
+    },
+    {
+      "key": "shop_wide",
+      "translations": {
+        "en": "Shop-wide"
+      }
+    },
+    {
+      "key": "change_scope",
+      "translations": {
+        "en": "Change scope"
+      }
+    },
+    {
+      "key": "find_seller",
+      "translations": {
+        "en": "Find a seller by product"
+      }
+    },
+    {
+      "key": "worldwide",
+      "translations": {
+        "en": "Worldwide"
+      }
+    },
+    {
+      "key": "free_from",
+      "translations": {
+        "en": "Free from"
+      }
+    },
+    {
+      "key": "cancel_edit",
+      "translations": {
+        "en": "Cancel"
+      }
+    },
+    {
+      "key": "preview_details",
+      "translations": {
+        "en": "Seller, address and parcel details"
+      }
+    },
+    {
+      "key": "live_rates",
+      "translations": {
+        "en": "Changes to existing country rates take effect immediately."
+      }
+    },
+    {
+      "key": "policy_owner",
+      "translations": {
+        "en": "Seller ID (* for shop-wide rates)"
+      }
+    },
+    {
+      "key": "open_settings",
+      "translations": {
+        "en": "Open settings"
+      }
+    },
+    {
+      "key": "delivery_rules",
+      "translations": {
+        "en": "Delivery rules"
+      }
+    },
+    {
+      "key": "unpublished",
+      "translations": {
+        "en": "Unpublished changes. Publishing applies every draft rule in this scope to checkout."
+      }
+    },
+    {
+      "key": "published_view",
+      "translations": {
+        "en": "Published"
+      }
+    },
+    {
+      "key": "no_rules",
+      "translations": {
+        "en": "No delivery rules for this scope yet."
+      }
+    },
+    {
+      "key": "publish_rules",
+      "translations": {
+        "en": "Publish changes"
+      }
+    },
+    {
+      "key": "discard_changes",
+      "translations": {
+        "en": "Discard draft changes"
+      }
+    },
+    {
+      "key": "edit_rule",
+      "translations": {
+        "en": "Edit delivery rule"
+      }
+    },
+    {
+      "key": "add_rule",
+      "translations": {
+        "en": "Add a delivery rule"
+      }
+    },
+    {
+      "key": "method_name",
+      "translations": {
+        "en": "Name shown at checkout"
+      }
+    },
+    {
+      "key": "delivery_area",
+      "translations": {
+        "en": "Country code (* for worldwide)"
+      }
+    },
+    {
+      "key": "base_fee",
+      "translations": {
+        "en": "Delivery fee (USD)"
+      }
+    },
+    {
+      "key": "free_over",
+      "translations": {
+        "en": "Free at merchandise subtotal (USD, optional)"
+      }
+    },
+    {
+      "key": "advanced_delivery",
+      "translations": {
+        "en": "Zones, additional services and calculated rates"
+      }
+    },
+    {
+      "key": "service_code",
+      "translations": {
+        "en": "Service code (use a different code for an additional choice)"
+      }
+    },
+    {
+      "key": "region_filter",
+      "translations": {
+        "en": "Region or state (optional)"
+      }
+    },
+    {
+      "key": "postal_filter",
+      "translations": {
+        "en": "Postal code or prefix ending in * (optional)"
+      }
+    },
+    {
+      "key": "pricing_basis",
+      "translations": {
+        "en": "Pricing basis"
+      }
+    },
+    {
+      "key": "basis_flat",
+      "translations": {
+        "en": "Flat fee"
+      }
+    },
+    {
+      "key": "basis_weight",
+      "translations": {
+        "en": "Packed weight (g)"
+      }
+    },
+    {
+      "key": "basis_volume",
+      "translations": {
+        "en": "Packed volume (cm³)"
+      }
+    },
+    {
+      "key": "basis_distance",
+      "translations": {
+        "en": "Straight-line distance"
+      }
+    },
+    {
+      "key": "band_limits",
+      "translations": {
+        "en": "Weight or volume band"
+      }
+    },
+    {
+      "key": "band_from",
+      "translations": {
+        "en": "Minimum, inclusive"
+      }
+    },
+    {
+      "key": "band_to",
+      "translations": {
+        "en": "Maximum, inclusive"
+      }
+    },
+    {
+      "key": "distance_pricing",
+      "translations": {
+        "en": "Distance from dispatch point to postal-code centre"
+      }
+    },
+    {
+      "key": "origin_lat",
+      "translations": {
+        "en": "Dispatch latitude"
+      }
+    },
+    {
+      "key": "origin_lon",
+      "translations": {
+        "en": "Dispatch longitude"
+      }
+    },
+    {
+      "key": "max_radius",
+      "translations": {
+        "en": "Delivery radius (km)"
+      }
+    },
+    {
+      "key": "price_per_km",
+      "translations": {
+        "en": "Additional USD per km"
+      }
+    },
+    {
+      "key": "postal_centres",
+      "translations": {
+        "en": "One destination per line (postal code, latitude, longitude)"
+      }
+    },
+    {
+      "key": "save_rule",
+      "translations": {
+        "en": "Save draft rule"
+      }
+    },
+    {
+      "key": "remove_rule",
+      "translations": {
+        "en": "Remove from draft"
+      }
+    },
+    {
+      "key": "preview_title",
+      "translations": {
+        "en": "Preview draft rates"
+      }
+    },
+    {
+      "key": "sample_seller",
+      "translations": {
+        "en": "Fulfilling seller ID (optional)"
+      }
+    },
+    {
+      "key": "sample_country",
+      "translations": {
+        "en": "Destination country code"
+      }
+    },
+    {
+      "key": "sample_region",
+      "translations": {
+        "en": "Region or state"
+      }
+    },
+    {
+      "key": "sample_postal",
+      "translations": {
+        "en": "Postal code"
+      }
+    },
+    {
+      "key": "sample_price",
+      "translations": {
+        "en": "Seller merchandise subtotal (USD)"
+      }
+    },
+    {
+      "key": "sample_weight",
+      "translations": {
+        "en": "Total packed weight (g)"
+      }
+    },
+    {
+      "key": "sample_volume",
+      "translations": {
+        "en": "Total packed volume (cm³)"
+      }
+    },
+    {
+      "key": "preview_rates",
+      "translations": {
+        "en": "Calculate delivery"
+      }
+    },
+    {
+      "key": "no_preview",
+      "translations": {
+        "en": "No service covers this sample address and basket."
+      }
+    },
+    {
+      "key": "package_measurements",
+      "translations": {
+        "en": "Variant package measurements"
+      }
+    },
+    {
+      "key": "weight_g",
+      "translations": {
+        "en": "Packed weight (g)"
+      }
+    },
+    {
+      "key": "length_mm",
+      "translations": {
+        "en": "Packed length (mm)"
+      }
+    },
+    {
+      "key": "width_mm",
+      "translations": {
+        "en": "Packed width (mm)"
+      }
+    },
+    {
+      "key": "height_mm",
+      "translations": {
+        "en": "Packed height (mm)"
+      }
+    },
+    {
+      "key": "save_package",
+      "translations": {
+        "en": "Save measurements"
+      }
+    },
+    {
+      "key": "country_rates",
+      "translations": {
+        "en": "Existing country rates and mount defaults"
+      }
+    },
+    {
+      "key": "free_fallback",
+      "translations": {
+        "en": "Free standard delivery when no rate matches in"
+      }
+    },
+    {
+      "key": "save_country",
+      "translations": {
+        "en": "Update live country rate"
+      }
+    },
+    {
+      "key": "remove_country",
+      "translations": {
+        "en": "Remove live country rate"
+      }
+    },
+    {
+      "key": "delivery_method",
+      "translations": {
+        "en": "Delivery method"
+      }
+    },
+    {
+      "key": "update_method",
+      "translations": {
+        "en": "Update delivery method"
+      }
+    },
+    {
+      "key": "delivery_choice_changed",
+      "translations": {
+        "en": "Your selected service changed. Review delivery again."
+      }
+    },
+    {
+      "key": "catalog_search",
+      "translations": {
+        "en": "Product, variant or seller name"
+      }
+    },
+    {
+      "key": "find_products",
+      "translations": {
+        "en": "Find products"
+      }
+    },
+    {
+      "key": "seller_rates",
+      "translations": {
+        "en": "Seller rates"
+      }
+    },
+    {
+      "key": "postal_distance",
+      "translations": {
+        "en": "km to the postal-code centre (straight-line estimate)"
+      }
+    }
+  ]
+}

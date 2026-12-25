@@ -1,0 +1,165 @@
+{
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/x-www-form-urlencoded": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "csrf": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "save",
+                "remove",
+                "publish",
+                "discard",
+                "preview",
+                "country_save",
+                "country_remove",
+                "package"
+              ]
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483646
+            },
+            "owner": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "rule": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "service": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "method": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "country": {
+              "type": "string",
+              "maxLength": 2
+            },
+            "region": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "postal": {
+              "type": "string",
+              "maxLength": 21
+            },
+            "basis": {
+              "type": "string",
+              "maxLength": 12
+            },
+            "price": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "free_over": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "minimum": {
+              "type": "string",
+              "maxLength": 9
+            },
+            "maximum": {
+              "type": "string",
+              "maxLength": 9
+            },
+            "latitude": {
+              "type": "string",
+              "maxLength": 14
+            },
+            "longitude": {
+              "type": "string",
+              "maxLength": 14
+            },
+            "radius_km": {
+              "type": "string",
+              "maxLength": 5
+            },
+            "price_km": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "postal_centres": {
+              "type": "string",
+              "maxLength": 48000
+            },
+            "variant": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "weight_g": {
+              "type": "string",
+              "maxLength": 6
+            },
+            "length_mm": {
+              "type": "string",
+              "maxLength": 6
+            },
+            "width_mm": {
+              "type": "string",
+              "maxLength": 6
+            },
+            "height_mm": {
+              "type": "string",
+              "maxLength": 6
+            },
+            "sample_seller": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "sample_country": {
+              "type": "string",
+              "maxLength": 2
+            },
+            "sample_region": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "sample_postal": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "sample_price": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "sample_weight": {
+              "type": "string",
+              "maxLength": 9
+            },
+            "sample_volume": {
+              "type": "string",
+              "maxLength": 9
+            }
+          },
+          "required": [
+            "csrf",
+            "action",
+            "owner"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "csrf": "sample-csrf",
+          "owner": "*",
+          "action": "preview",
+          "sample_country": "US"
+        }
+      }
+    }
+  }
+}

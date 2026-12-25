@@ -1,0 +1,7 @@
+{% include "widgets.jinja" %}
+<link rel="stylesheet" href="{{ ttrek_cdn['ttrek-web-shop/assets/shop.css'] or base ~ '/_assets/shop.css' }}">
+<div class="ttrek-shop ttrek-shop-add-to-cart">{% if signed_in %}<form class="shop-actions" method="post" action="{{ base }}/cart/add">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="variant" value="{{ public_id }}">
+  {% if stock %}<label>{{ widget("shop_ui:qty") }} <input name="quantity" type="number" min="1" max="{{ max_quantity }}" value="1" required></label>
+  <button class="shop-action">{{ widget("shop_ui:add") }}</button>{% else %}<span class="shop-notice">{{ widget("shop_ui:sold_out") }}</span>{% endif %}
+</form>{% else %}<a class="shop-action" href="{{ login_url }}">{{ widget("shop_ui:signin") }}</a>{% endif %}</div>

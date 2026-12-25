@@ -1,0 +1,17 @@
+{% include "widgets.jinja" %}
+<link rel="stylesheet" href="{{ ttrek_cdn['ttrek-web-shop/assets/shop.css'] or base ~ '/_assets/shop.css' }}">
+<section class="ttrek-shop ttrek-shop-recent-shipments">
+  <h2>{{ widget("shop_ui:shipments") }}</h2>
+  <ul class="shop-history">
+    {% for row in shipments %}
+    <li class="shop-line" data-state="{{ row.state }}">
+      <a href="{{ base }}/shipments/{{ row.public_id }}">{{ row.support_id | default(row.public_id, true) }}</a>
+      <span class="shop-status">{{ widget("shop_ui:" ~ row.state) }}</span>
+      <span>{{ row.total_label }}</span>
+    </li>
+    {% else %}
+    <li class="shop-empty">{{ widget("shop_ui:empty_shipments") }}</li>
+    {% endfor %}
+  </ul>
+  {% if shipments %}<a href="{{ base }}/shipments">{{ widget("shop_ui:all_shipments") }}</a>{% endif %}
+</section>

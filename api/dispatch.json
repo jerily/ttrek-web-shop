@@ -1,0 +1,50 @@
+{
+  "parameters": [
+    {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "example": "sample"
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/x-www-form-urlencoded": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "csrf": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "tracking": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "csrf",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "csrf": "sample-csrf",
+          "revision": 1
+        }
+      }
+    }
+  }
+}

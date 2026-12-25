@@ -1,0 +1,41 @@
+{
+  "name": "ttrek-web-shop",
+  "version": "0.2.3",
+  "license": "BSD-3-Clause",
+  "description": "Stocked products, shopping carts, delivery quotes, buyer orders and seller fulfillment.",
+  "url": "https://github.com/jerily/ttrek-web-shop",
+  "languages": [
+    "TCL"
+  ],
+  "dependencies": {
+    "ttrek-web-adapters": "^0.3.1",
+    "ttrek-web-address-book": "^0.3.1",
+    "ttrek-web-payments": "^0.2.3",
+    "ttrek-web-user": "^3.0.5",
+    "ttrek-web-widgets": "^0.2.1",
+    "ttrek-web-i18n": "^0.2.1",
+    "thashlib": "^0.1.2",
+    "ksuid-tcl": "^1.0.5",
+    "tpersist": "^0.1.14",
+    "ttrek-web-components": "^0.1.18",
+    "ttrek-web-core": "^0.3.3",
+    "twebserver": "^1.47.62"
+  },
+  "build": {
+    "default": [
+      {
+        "cmd": "cd",
+        "dirname": "$SOURCE_DIR"
+      },
+      {
+        "cmd": "make_install",
+        "options": [
+          {
+            "name": "PREFIX",
+            "value": "$INSTALL_DIR"
+          }
+        ]
+      }
+    ]
+  }
+}
